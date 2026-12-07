@@ -10,10 +10,14 @@ final class DedicatedSpecies {
     private static final Map<String, DedicatedSpecies> CACHE = new HashMap<>();
     private static final Set<String> IMPLEMENTED = new HashSet<>(Arrays.asList(resource("pokemon/attacks_implemented.txt").split("\r?\n")));
     private static final String LEARNSETS = resource("pokemon/evos_attacks.asm") + "\n" + resource("pokemon/credited/evos_attacks.asm");
+    private static final String EGG_MOVES = resource("pokemon/egg_moves.asm") + "\n" + resource("pokemon/credited/egg_moves.asm");
+    private static final Map<String, String> EVOLUTIONS = evolutions();
     private static final Set<String> SWIMMERS = new HashSet<>(Arrays.asList("magikarp", "gyarados", "remoraid", "chinchou", "lanturn", "goldeen", "seaking", "horsea", "seadra", "kingdra", "feebas", "lapras", "carvanha", "sharpedo"));
     final boolean onlySwim;
-    final int hp;
+    final Set<String> eggGroups = new HashSet<>();
+    final int hp, eggCycles;
     private final String growth;
+    private final String genderRatio;
     final String types;
     final int harvestTimerMax;
     final List<String> harvest = new ArrayList<>();
@@ -31,9 +35,18 @@ final class DedicatedSpecies {
         hp = Integer.parseInt(numbers.group(1));
         Matcher growthMatch = Pattern.compile("GROWTH_([A-Z_]+)").matcher(stats);
         growth = growthMatch.find() ? growthMatch.group(1) : "MEDIUM_FAST";
+        Matcher genderMatch = Pattern.compile("\\bGENDER_([A-Z0-9_]+)").matcher(stats);
+        genderRatio = genderMatch.find() ? genderMatch.group(1) : "UNKNOWN";
+        Matcher cycles = Pattern.compile("(?im)^\\h+db\\h+(\\d+)\\h*;\\h*step cycles to hatch").matcher(stats);
+        eggCycles = cycles.find() ? Integer.parseInt(cycles.group(1)) : 20;
         Matcher type = Pattern.compile("db\\s+([A-Z]+),\\s*([A-Z]+)").matcher(stats);
         if (!type.find()) throw new IllegalArgumentException("Missing types for " + name);
         types = type.group(1) + " " + type.group(2);
+        Matcher groups = Pattern.compile("\\bdn\\s+(EGG_[A-Z0-9_]+)\\s*,\\s*(EGG_[A-Z0-9_]+)").matcher(stats);
+        if (groups.find()) for (int i = 1; i <= 2; i++) {
+            String group = groups.group(i);
+            if (!"EGG_NONE".equals(group)) eggGroups.add("EGG_GROUND".equals(group) ? "EGG_FIELD" : group);
+        }
         CreatureHabitat rules = new CreatureHabitat(name, Arrays.asList(type.group(1), type.group(2)),
                 Arrays.asList("water stone", "fire stone", "leaf stone", "thunderstone", "moon stone", "sun stone", "ice stone", "dawn stone", "dusk stone", "shiny stone", "sweet apple"));
         harvest.addAll(rules.harvestables); habitats.addAll(rules.habitats); harvestTimerMax = rules.harvestTimerMax;
@@ -58,6 +71,53 @@ final class DedicatedSpecies {
             if (Integer.parseInt(move.group(1)) <= level && IMPLEMENTED.contains(attack)) attacks[index++ % 4] = attack;
         }
         return attacks;
+    }
+    private static Map<String, String> evolutions() {
+        Map<String, String> parents = new HashMap<>();
+        Matcher line = Pattern.compile("(?m)^([A-Za-z0-9_]+)EvosAttacks:|^\\h+db\\h+EVOLVE_[^;\\r\\n]*,\\h*([A-Z0-9_]+)\\h*(?:;[^\\r\\n]*)?$").matcher(LEARNSETS);
+        String parent = null;
+        while (line.find()) {
+            if (line.group(1) != null) parent = line.group(1).toLowerCase(Locale.ROOT);
+            else if (parent != null) parents.put(line.group(2).toLowerCase(Locale.ROOT), parent);
+        }
+        parents.put("darmanitanzen", "darumaka"); parents.put("aexeggutor", "exeggcute");
+        parents.put("araichu", "pichu"); parents.put("mantine", "mantyke");
+        parents.put("combee_female", "combee"); parents.put("amarowak", "cubone");
+        return parents;
+    }
+    static String baseForm(String name) {
+        Set<String> seen = new HashSet<>();
+        while (EVOLUTIONS.containsKey(name) && seen.add(name)) name = EVOLUTIONS.get(name);
+        return name;
+    }
+    String gender(Random random) {
+        int female;
+        switch (genderRatio) {
+            case "F0": female = 0; break;
+            case "F12_5": female = 32; break;
+            case "F25": female = 64; break;
+            case "F50": female = 128; break;
+            case "F75": female = 192; break;
+            case "F100": female = 256; break;
+            default: return "unknown";
+        }
+        return random.nextInt(256) < female ? "female" : "male";
+    }
+    String[] eggAttacks(String base, String[] mateAttacks) {
+        String[] result = attacks(5);
+        Matcher section = Pattern.compile("(?im)^" + Pattern.quote(base) + "EggMoves:(.*?)(?=\\R\\s*db\\s+-1|\\z)", Pattern.DOTALL).matcher(EGG_MOVES);
+        if (mateAttacks == null || !section.find()) return result;
+        int slot = Arrays.asList(result).indexOf(null);
+        if (slot < 0) slot = 0;
+        Matcher entries = Pattern.compile("\\bdb\\s+([A-Z0-9_]+)").matcher(section.group(1));
+        while (entries.find()) {
+            String move = entries.group(1).toLowerCase(Locale.ROOT).replace('_', ' ');
+            if (IMPLEMENTED.contains(move) && Arrays.asList(mateAttacks).contains(move) && !Arrays.asList(result).contains(move)) {
+                result[slot] = move;
+                slot = (slot + 1) % result.length;
+            }
+        }
+        return result;
     }
     boolean habitat(Network.TileData tile) {
         for (String group : habitats) if (!matches(group, tile)) return false;

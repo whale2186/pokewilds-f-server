@@ -28,12 +28,19 @@ public class Save {
    private static final String JSON_EXTENSION = ".json.zip";
    private static final String ZIP_JSON_FILE = "data.json";
 
+   public static java.nio.file.Path resolvePath(String path) {
+      if (com.badlogic.gdx.Gdx.files != null) {
+         return com.badlogic.gdx.Gdx.files.local(path).file().toPath();
+      }
+      return Paths.get(path).toAbsolutePath();
+   }
+
    public static <T> void saveData(@NotNull T data, String path) throws Save.SaveFailure {
       saveJson(data, path + ".json.zip");
    }
 
    private static <T> void saveJson(@NotNull T data, String path) throws Save.SaveFailure {
-      java.nio.file.Path target = Paths.get(path).toAbsolutePath();
+      java.nio.file.Path target = resolvePath(path);
       java.nio.file.Path temp = null;
       try {
          Files.createDirectories(target.getParent());
@@ -57,7 +64,7 @@ public class Save {
 
    public static void saveMinimap(PkmnMap map, String path) throws Save.SaveFailure {
       try {
-         FileHandle file = new FileHandle(path);
+         FileHandle file = com.badlogic.gdx.Gdx.files != null ? com.badlogic.gdx.Gdx.files.local(path) : new FileHandle(path);
          if (map.minimap == null) {
             map.minimap = new Pixmap(map.width(), map.height(), Pixmap.Format.RGBA8888);
             map.minimap.setColor(0.0F, 0.0F, 0.0F, 1.0F);
@@ -93,7 +100,7 @@ public class Save {
       }
 
       try {
-         ZipFile zip = new ZipFile(path);
+         ZipFile zip = new ZipFile(resolvePath(path).toFile());
 
          Object var4;
          try {
@@ -173,7 +180,7 @@ public class Save {
    }
 
    private static boolean pathExists(String path) {
-      return Files.exists(Paths.get(path));
+      return Files.exists(resolvePath(path));
    }
 
    private enum Format {

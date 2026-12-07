@@ -53,7 +53,7 @@ public final class LanLifecycleTest {
             slow.setReceiveBufferSize(1024);
             slow.connect(new InetSocketAddress("127.0.0.1", host.port()));
             slow.setSoTimeout(5000);
-            send(slow, "{\"type\":\"HELLO\",\"version\":1,\"name\":\"slow\"}");
+            send(slow, "{\"type\":\"HELLO\",\"version\":" + LanSession.PROTOCOL_VERSION + ",\"name\":\"slow\"}");
             read(slow); // Only consume WELCOME; deliberately stop reading the large snapshot.
             await(() -> host.peers().size() == 2, "slow peer admitted");
             long begin = System.nanoTime();

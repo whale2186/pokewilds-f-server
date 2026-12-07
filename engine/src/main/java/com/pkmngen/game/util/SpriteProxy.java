@@ -201,6 +201,13 @@ public class SpriteProxy extends Sprite {
             this.color2 = tempColor;
          }
 
+         if (this.color1 == null) {
+            this.color1 = new Color(0.0F, 0.0F, 0.0F, 1.0F);
+         }
+         if (this.color2 == null) {
+            this.color2 = new Color(1.0F, 1.0F, 1.0F, 1.0F);
+         }
+
          Color[] colors = new Color[]{this.color1, this.color2};
          TextureCache.colorsTextMap.put(texture, colors);
          int ix = 0;
@@ -219,13 +226,13 @@ public class SpriteProxy extends Sprite {
                   color = this.black;
                } else if (color.r == 1.0F && color.g == 0.9843137F && color.b == 1.0F) {
                   color = this.black;
-               } else if (color.r == this.color1.r && color.g == this.color1.g && color.b == this.color1.b) {
+               } else if (this.color1 != null && color.r == this.color1.r && color.g == this.color1.g && color.b == this.color1.b) {
                   color = this.color2;
-               } else if (color.r == this.color2.r && color.g == this.color2.g && color.b == this.color2.b) {
+               } else if (this.color2 != null && color.r == this.color2.r && color.g == this.color2.g && color.b == this.color2.b) {
                   color = this.color1;
                }
 
-               if (color.a != 0.0F) {
+               if (color != null && color.a != 0.0F) {
                   newPixmap.drawPixel(ix, j, Color.rgba8888(color.r, color.g, color.b, 1.0F));
                }
             }
@@ -249,13 +256,14 @@ public class SpriteProxy extends Sprite {
                   && (color.r != 1.0F || color.g != 1.0F || color.b != 1.0F)
                   && (color.r != 1.0F || color.g != 0.9843137F || color.b != 1.0F)
                   && this.color1 != null
+                  && this.color2 != null
                   && color.r == this.color2.r
                   && color.g == this.color2.g
                   && color.b == this.color2.b) {
                   color = this.black;
                }
 
-               if (color.a != 0.0F) {
+               if (color != null && color.a != 0.0F) {
                   newPixmap.drawPixel(ix, j, Color.rgba8888(color.r, color.g, color.b, 1.0F));
                }
             }
@@ -278,14 +286,14 @@ public class SpriteProxy extends Sprite {
                } else if ((color.r != 0.0F || color.g != 0.0F || color.b != 0.0F)
                   && (color.r != 1.0F || color.g != 1.0F || color.b != 1.0F)
                   && (color.r != 1.0F || color.g != 0.9843137F || color.b != 1.0F)) {
-                  if (this.color1 != null && color.r == this.color2.r && color.g == this.color2.g && color.b == this.color2.b) {
+                  if (this.color1 != null && this.color2 != null && color.r == this.color2.r && color.g == this.color2.g && color.b == this.color2.b) {
                      color = this.black;
                   } else if (this.color1 != null && color.r == this.color1.r && color.g == this.color1.g && color.b == this.color1.b) {
                      color = this.color2;
                   }
                }
 
-               if (color.a != 0.0F) {
+               if (color != null && color.a != 0.0F) {
                   newPixmap.drawPixel(ix, j, Color.rgba8888(color.r, color.g, color.b, 1.0F));
                }
             }
@@ -308,14 +316,14 @@ public class SpriteProxy extends Sprite {
                } else if (color.r == 0.0F && color.g == 0.0F && color.b == 0.0F) {
                   color = this.color2;
                } else if ((color.r != 1.0F || color.g != 1.0F || color.b != 1.0F) && (color.r != 1.0F || color.g != 0.9843137F || color.b != 1.0F)) {
-                  if (this.color1 != null && color.r == this.color2.r && color.g == this.color2.g && color.b == this.color2.b) {
+                  if (this.color1 != null && this.color2 != null && color.r == this.color2.r && color.g == this.color2.g && color.b == this.color2.b) {
                      color = this.color1;
                   } else if (this.color1 != null && color.r == this.color1.r && color.g == this.color1.g && color.b == this.color1.b) {
                      color = Color.WHITE;
                   }
                }
 
-               if (color.a != 0.0F) {
+               if (color != null && color.a != 0.0F) {
                   newPixmap.drawPixel(ix, j, Color.rgba8888(color.r, color.g, color.b, 1.0F));
                }
             }
@@ -338,14 +346,14 @@ public class SpriteProxy extends Sprite {
                } else if (color.r == 0.0F && color.g == 0.0F && color.b == 0.0F) {
                   color = this.color1;
                } else if ((color.r != 1.0F || color.g != 1.0F || color.b != 1.0F) && (color.r != 1.0F || color.g != 0.9843137F || color.b != 1.0F)) {
-                  if (this.color1 != null && color.r == this.color2.r && color.g == this.color2.g && color.b == this.color2.b) {
+                  if (this.color1 != null && this.color2 != null && color.r == this.color2.r && color.g == this.color2.g && color.b == this.color2.b) {
                      color = Color.WHITE;
                   } else if (this.color1 != null && color.r == this.color1.r && color.g == this.color1.g && color.b == this.color1.b) {
                      color = Color.WHITE;
                   }
                }
 
-               if (color.a != 0.0F) {
+               if (color != null && color.a != 0.0F) {
                   newPixmap.drawPixel(ix, j, Color.rgba8888(color.r, color.g, color.b, 1.0F));
                }
             }
@@ -371,7 +379,7 @@ public class SpriteProxy extends Sprite {
                   color = this.black;
                } else if (color.r == 1.0F && color.g == 0.9843137F && color.b == 1.0F) {
                   color = this.black;
-               } else if ((this.color1 == null || color.r != this.color2.r || color.g != this.color2.g || color.b != this.color2.b)
+               } else if ((this.color1 == null || this.color2 == null || color.r != this.color2.r || color.g != this.color2.g || color.b != this.color2.b)
                   && this.color1 != null
                   && color.r == this.color1.r
                   && color.g == this.color1.g
@@ -379,7 +387,7 @@ public class SpriteProxy extends Sprite {
                   color = Color.WHITE;
                }
 
-               if (color.a != 0.0F) {
+               if (color != null && color.a != 0.0F) {
                   newPixmap.drawPixel(ix, j, Color.rgba8888(color.r, color.g, color.b, 1.0F));
                }
             }
@@ -405,12 +413,12 @@ public class SpriteProxy extends Sprite {
                   color = this.black;
                } else if (color.r == 1.0F && color.g == 0.9843137F && color.b == 1.0F) {
                   color = this.black;
-               } else if (this.color1 != null && color.r == this.color2.r && color.g == this.color2.g && color.b == this.color2.b) {
+               } else if (this.color1 != null && this.color2 != null && color.r == this.color2.r && color.g == this.color2.g && color.b == this.color2.b) {
                   color = Color.WHITE;
                } else if (this.color1 != null && color.r == this.color1.r && color.g == this.color1.g && color.b == this.color1.b) {
                }
 
-               if (color.a != 0.0F) {
+               if (color != null && color.a != 0.0F) {
                   newPixmap.drawPixel(ix, j, Color.rgba8888(color.r, color.g, color.b, 1.0F));
                }
             }
@@ -433,14 +441,14 @@ public class SpriteProxy extends Sprite {
                } else if ((color.r != 0.0F || color.g != 0.0F || color.b != 0.0F)
                   && (color.r != 1.0F || color.g != 1.0F || color.b != 1.0F)
                   && (color.r != 1.0F || color.g != 0.9843137F || color.b != 1.0F)) {
-                  if (this.color1 != null && color.r == this.color2.r && color.g == this.color2.g && color.b == this.color2.b) {
+                  if (this.color1 != null && this.color2 != null && color.r == this.color2.r && color.g == this.color2.g && color.b == this.color2.b) {
                      color = this.black;
                   } else if (this.color1 != null && color.r == this.color1.r && color.g == this.color1.g && color.b == this.color1.b) {
                      color = this.black;
                   }
                }
 
-               if (color.a != 0.0F) {
+               if (color != null && color.a != 0.0F) {
                   newPixmap.drawPixel(ix, j, Color.rgba8888(color.r, color.g, color.b, 1.0F));
                }
             }
@@ -449,8 +457,17 @@ public class SpriteProxy extends Sprite {
          textures[7] = TextureCache.get(newPixmap);
          TextureCache.effectsTextMap.put(texture, textures);
       } else {
-         this.color1 = TextureCache.colorsTextMap.get(texture)[0];
-         this.color2 = TextureCache.colorsTextMap.get(texture)[1];
+         Color[] cached = TextureCache.colorsTextMap.get(texture);
+         if (cached != null) {
+            this.color1 = cached[0];
+            this.color2 = cached[1];
+         }
+         if (this.color1 == null) {
+            this.color1 = new Color(0.0F, 0.0F, 0.0F, 1.0F);
+         }
+         if (this.color2 == null) {
+            this.color2 = new Color(1.0F, 1.0F, 1.0F, 1.0F);
+         }
       }
 
       this.inverseTexture = TextureCache.effectsTextMap.get(texture)[0];

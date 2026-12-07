@@ -141,6 +141,7 @@ public final class LanCoop implements AutoCloseable {
         String harvestable;
         String encounterOwner;
         String provokedBy, pursuitTarget;
+        Integer breedingFramesRemaining;  // Dedicated authority only; absent in older worlds.
     }
     static final class ClockInfo {
         String timeOfDay;
@@ -179,7 +180,7 @@ public final class LanCoop implements AutoCloseable {
     }
     Vector2 renderPosition(Player player) {
         RemotePose pose = remotePoses.get(player.network.id);
-        return pose == null ? player.position : new Vector2(pose.x, pose.y);
+        return pose == null ? new Vector2(player.position) : new Vector2(pose.x, pose.y);
     }
     Vector2 creatureRenderPosition(Pokemon pokemon) {
         CreatureMotion motion = creatureMotion.get(pokemon);
@@ -198,6 +199,10 @@ public final class LanCoop implements AutoCloseable {
     void drawFollower(Player player) {
         LanVisual visual = remoteVisuals.get(player.network.id);
         if (visual != null) visual.draw(game, renderPosition(player).sub(player.position));
+    }
+    void drawFollowerReflection(Player player, DrawReflections reflections) {
+        LanVisual visual = remoteVisuals.get(player.network.id);
+        if (visual != null) visual.drawReflection(game, reflections, renderPosition(player).sub(player.position));
     }
     void drawInteraction(Player player) {
         LanVisual visual = remoteVisuals.get(player.network.id);
@@ -226,7 +231,7 @@ public final class LanCoop implements AutoCloseable {
     Vector2 sharedSpawn() { return world.spawn.cpy(); }
 
     void create() {
-        try { playerIdentity = LanIdentity.player(java.nio.file.Paths.get("."), options.name); }
+        try { playerIdentity = LanIdentity.player(com.pkmngen.game.util.Save.resolvePath("."), options.name); }
         catch (IOException error) { failure = error.getMessage(); return; }
         game.player.name = options.name;
         game.rememberPlayerProfile(options.name);
@@ -243,47 +248,73 @@ public final class LanCoop implements AutoCloseable {
             worker.start();
         } else if (options.world != null) {
             stopSetup();
-            game.map = new PkmnMap(options.world);
-            game.server = new Server();
-            Network.register(game.server);
-            if (!options.createWorld) {
-                if (!Gdx.files.local(options.world + ".sav/game.json.zip").exists()) {
-                    failure = "Host save does not exist: " + options.world;
-                    return;
+            if (game.server == null) {
+                game.server = new Server();
+                Network.register(game.server);
+            }
+            if (game.map != null && game.map.overworldTiles != null && !game.map.overworldTiles.isEmpty()) {
+                if (game.player != null) {
+                    game.player.name = options.name;
+                    game.rememberPlayerProfile(options.name);
                 }
-                Player setupPlayer = game.player;
-                game.start();
-                game.map.loadFromFile(game);
-                if (game.player.currFieldMove.isEmpty()) {
-                    game.player.character = setupPlayer.character;
-                    game.player.skinColor = new Color(setupPlayer.skinColor);
-                    game.player.setColor(new Color(setupPlayer.color));
-                    game.player.currSprite = game.player.standingSprites.get(game.player.dirFacing);
-                }
-                game.player.name = options.name;
             } else {
-                if (Gdx.files.local(options.world + ".sav").exists()) {
-                    failure = "Refusing to overwrite existing world: " + options.world;
-                    return;
+                game.map = new PkmnMap(options.world);
+                if (!options.createWorld) {
+                    if (!Gdx.files.local(options.world + ".sav/game.json.zip").exists()) {
+                        failure = "Host save does not exist: " + options.world;
+                        return;
+                    }
+                    Player setupPlayer = game.player;
+                    game.start();
+                    game.map.loadFromFile(game);
+                    if (game.player.currFieldMove.isEmpty()) {
+                        game.player.character = setupPlayer.character;
+                        game.player.skinColor = new Color(setupPlayer.skinColor);
+                        game.player.setColor(new Color(setupPlayer.color));
+                        game.player.currSprite = game.player.standingSprites.get(game.player.dirFacing);
+                    }
+                    game.player.name = options.name;
+                    EnterBuilding enterBuilding = new EnterBuilding(game, "", null);
+                    enterBuilding.slow = 8;
+                    game.insertAction(enterBuilding);
+                } else {
+                    if (Gdx.files.local(options.world + ".sav").exists()) {
+                        Gdx.files.local(options.world + ".sav").deleteDirectory();
+                        if (Gdx.files.local(options.world + ".sav.zip").exists()) {
+                            Gdx.files.local(options.world + ".sav.zip").delete();
+                        }
+                    }
+                    status = "Generating host island";
+                    worker = new Thread(() -> {
+                        try {
+                            final GenIsland1 generated = new GenIsland1(game, new Vector2(), options.size);
+                            Gdx.app.postRunnable(() -> {
+                                if (closed) return;
+                                try {
+                                    Player setupPlayer = game.player;
+                                    game.start();
+                                    if (setupPlayer != null) {
+                                        game.player.character = setupPlayer.character;
+                                        game.player.skinColor = new Color(setupPlayer.skinColor);
+                                        game.player.setColor(new Color(setupPlayer.color));
+                                        game.player.currSprite = game.player.standingSprites.get(game.player.dirFacing);
+                                    }
+                                    game.player.name = options.name;
+                                    game.insertAction(generated);
+                                    generated.step(game);
+                                    EnterBuilding enterBuilding = new EnterBuilding(game, "", null);
+                                    enterBuilding.slow = 8;
+                                    game.insertAction(enterBuilding);
+                                    game.insertAction(new DrawControls());
+                                    if (game.map.bottomLeft != null && !game.map.edges.isEmpty()) makeMinimap();
+                                    game.map.refreshCache = true;
+                                } catch (Exception error) { failure = "Generation failed: " + error.getMessage(); error.printStackTrace(); }
+                            });
+                        } catch (Exception error) { failure = "Generation failed: " + error.getMessage(); error.printStackTrace(); }
+                    }, "coop-world-generation");
+                    worker.setDaemon(true);
+                    worker.start();
                 }
-                status = "Generating host island";
-                worker = new Thread(() -> {
-                    try {
-                        final GenIsland1 generated = new GenIsland1(game, new Vector2(), options.size);
-                        Gdx.app.postRunnable(() -> {
-                            if (closed) return;
-                            try {
-                                game.start();
-                                game.insertAction(generated);
-                                generated.step(game);
-                                if (game.map.bottomLeft != null && !game.map.edges.isEmpty()) makeMinimap();
-                                game.map.refreshCache = true;
-                            } catch (Exception error) { failure = "Generation failed: " + error.getMessage(); error.printStackTrace(); }
-                        });
-                    } catch (Exception error) { failure = "Generation failed: " + error.getMessage(); error.printStackTrace(); }
-                }, "coop-world-generation");
-                worker.setDaemon(true);
-                worker.start();
             }
         }
     }
@@ -379,7 +410,7 @@ public final class LanCoop implements AutoCloseable {
         game.players.clear();
         world = new WorldInfo();
         world.worldId = game.map.id; world.mapId = game.map.currMapId;
-        world.worldUid = LanIdentity.loadOrCreate(java.nio.file.Paths.get(game.map.id + ".sav", "coop-world-id.txt"));
+        world.worldUid = LanIdentity.loadOrCreate(com.pkmngen.game.util.Save.resolvePath(game.map.id + ".sav").resolve("coop-world-id.txt"));
         world.timeOfDay = game.map.timeOfDay; world.dayTimer = CycleDayNight.dayTimer;
         world.bottomLeft = game.map.bottomLeft.cpy(); world.topRight = game.map.topRight.cpy();
         world.spawn = chooseSpawn(); world.edges = new ArrayList<>(game.map.edges);
@@ -411,7 +442,7 @@ public final class LanCoop implements AutoCloseable {
         validateWorld(world);
         session = LanSession.host(options.address, options.port, options.name, Json.gson.toJson(world), initial, this::allowMutation, receipts == null ? null : receipts.players);
         game.player.network.id = session.id();
-        installTradePersistence(session, java.nio.file.Paths.get(game.map.id + ".sav"));
+        installTradePersistence(session, com.pkmngen.game.util.Save.resolvePath(game.map.id + ".sav"));
         observed.putAll(session.resources()); baseline.putAll(initial);
         initialized = true; game.playerCanMove = true; checkpointPrivate();
         // Large island snapshots and species parsing must never block the render loop.
@@ -571,10 +602,27 @@ public final class LanCoop implements AutoCloseable {
         for (Map.Entry<String, Network.RouteData> entry : world.routes.entrySet()) {
             Route route = new Route(entry.getValue()); routes.put(entry.getKey(), route); routeIds.put(route, entry.getKey());
         }
+        try {
+            GuestStorage savedStorage = Save.readDataIfPresent(storageSavePath(), GuestStorage.class);
+            if (savedStorage != null && savedStorage.boxes != null) {
+                for (Map.Entry<String, ArrayList<Network.PokemonData>> entry : savedStorage.boxes.entrySet()) {
+                    Route route = routes.get(entry.getKey());
+                    if (route != null) {
+                        route.storedPokemon.clear();
+                        for (Network.PokemonData pd : entry.getValue()) {
+                            route.storedPokemon.add(new Pokemon(pd));
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("COOP_STORAGE_RESTORE_ERROR " + e.getMessage());
+        }
         Map<String, Value> snapshot = session.resources();
         // Install terrain before entities, so Pokemon constructors can resolve their world layer.
         for (Map.Entry<String, Value> entry : snapshot.entrySet()) if (entry.getKey().startsWith("tile:")) apply(entry.getKey(), entry.getValue().json);
         game.map.tiles = game.map.overworldTiles;
+        WorldTerrain.finishOverworld(game.map);
         Player setupPlayer = game.player;
         game.player = new Player(); game.player.name = options.name;
         String playerSave = playerSavePath();
@@ -586,7 +634,7 @@ public final class LanCoop implements AutoCloseable {
             previous = Json.gson.fromJson(accepted ? interrupted.after : interrupted.before, Network.PlayerData.class);
             Save.saveData(previous, playerSave);
             String journalPath = pendingSavePath() + ".json.zip";
-            disk.submit(() -> java.nio.file.Files.deleteIfExists(java.nio.file.Paths.get(journalPath)));
+            disk.submit(() -> java.nio.file.Files.deleteIfExists(com.pkmngen.game.util.Save.resolvePath(journalPath)));
             System.out.println("COOP_RECOVERED_EDIT accepted=" + accepted);
         }
         if (previous != null) game.player = new Player(previous);
@@ -785,6 +833,7 @@ public final class LanCoop implements AutoCloseable {
             CreatureInfo original = Json.gson.fromJson(before, CreatureInfo.class);
             CreatureInfo head = Json.gson.fromJson(current, CreatureInfo.class);
             head.data.harvestTimer = original.data.harvestTimer;
+            head.breedingFramesRemaining = original.breedingFramesRemaining;
             head.data.position = original.data.position;
             head.direction = original.direction;
             head.pursuitTarget = original.pursuitTarget;
@@ -845,7 +894,7 @@ public final class LanCoop implements AutoCloseable {
         store.players = session.savedPositions();
         String path = game.map.id + ".sav/coop-receipts";
         disk.submit(() -> {
-            try { writeReceipts(java.nio.file.Paths.get(path), store); }
+            try { writeReceipts(com.pkmngen.game.util.Save.resolvePath(path), store); }
             catch (Save.SaveFailure error) { failure = "Cannot save LAN receipts: " + error.getMessage(); }
         });
     }
@@ -863,16 +912,16 @@ public final class LanCoop implements AutoCloseable {
         final Pixmap image = minimap;
         disk.submit(() -> {
             try {
-                java.io.File folder = new java.io.File(directory);
+                java.io.File folder = com.pkmngen.game.util.Save.resolvePath(directory).toFile();
                 if (folder.isDirectory()) {
-                    try { org.zeroturnaround.zip.ZipUtil.pack(folder, new java.io.File(directory.substring(0, directory.length() - 1) + ".zip")); }
+                    try { org.zeroturnaround.zip.ZipUtil.pack(folder, com.pkmngen.game.util.Save.resolvePath(directory.substring(0, directory.length() - 1) + ".zip").toFile()); }
                     catch (Exception backupError) { System.err.println("Host backup failed: " + backupError.getMessage()); }
                 }
-                java.nio.file.Files.createDirectories(java.nio.file.Paths.get(directory));
+                java.nio.file.Files.createDirectories(com.pkmngen.game.util.Save.resolvePath(directory));
                 Save.saveData(gameData, directory + "game");
                 Save.saveData(mapData, directory + "map" + mapId);
                 Save.saveData(spawnData, directory + "spawn" + id + mapId);
-                if (image != null) com.badlogic.gdx.graphics.PixmapIO.writePNG(new com.badlogic.gdx.files.FileHandle(directory + "map" + mapId + ".png"), image);
+                if (image != null) com.badlogic.gdx.graphics.PixmapIO.writePNG(com.badlogic.gdx.Gdx.files != null ? com.badlogic.gdx.Gdx.files.local(directory + "map" + mapId + ".png") : new com.badlogic.gdx.files.FileHandle(directory + "map" + mapId + ".png"), image);
             } catch (Exception error) { failure = "Cannot save hosted world: " + error.getMessage(); }
             finally { if (image != null) image.dispose(); }
         });
@@ -926,7 +975,8 @@ public final class LanCoop implements AutoCloseable {
             if (json != null) {
                 ClockInfo clock = Json.gson.fromJson(json, ClockInfo.class);
                 String previousTime = game.map.timeOfDay;
-                game.map.timeOfDay = clock.timeOfDay; CycleDayNight.dayTimer = clock.dayTimer;
+                game.map.timeOfDay = clock.timeOfDay;
+                CycleDayNight.dayTimer = clock.dayTimer;
                 if (isGuest()) {
                     game.mapBatch.setColor("night".equals(clock.timeOfDay) ? PkmnMap.nightColor : Color.WHITE);
                     game.currCloudTexture = "night".equals(clock.timeOfDay) ? game.nightTexture : game.cloudTexture;
@@ -937,11 +987,20 @@ public final class LanCoop implements AutoCloseable {
         } else if (key.startsWith("tile:")) {
             String[] fields = key.split(":"); int layer = Integer.parseInt(fields[1]);
             Vector2 pos = new Vector2(Integer.parseInt(fields[2]), Integer.parseInt(fields[3]));
-            if (json == null) tiles(layer).remove(pos);
-            else {
+            if (json == null) {
+                Tile removed = tiles(layer).remove(pos);
+                if (initialized && layer == -1 && removed != null) {
+                    WorldTerrain.refreshOverworldAt(game.map, pos);
+                }
+            } else {
                 Network.TileData data = Json.gson.fromJson(json, Network.TileData.class);
+                if (layer == -1) WorldTerrain.normalizeOverworld(data);
                 Tile tile = Tile.get(data, routes.get(data.routeBelongsTo));
                 tiles(layer).put(pos, tile);
+                if (initialized && layer == -1) {
+                    // The authority supplies the tile names; only derive shore and bridge state locally.
+                    WorldTerrain.refreshOverworldAt(game.map, pos);
+                }
             }
             game.map.refreshCache = true;
         } else if (key.startsWith("pokemon:")) {
@@ -952,6 +1011,7 @@ public final class LanCoop implements AutoCloseable {
                 CreatureInfo oldInfo = Json.gson.fromJson(oldJson, CreatureInfo.class);
                 CreatureInfo newInfo = Json.gson.fromJson(json, CreatureInfo.class);
                 oldInfo.data.harvestTimer = newInfo.data.harvestTimer; oldInfo.harvestable = newInfo.harvestable;
+                oldInfo.breedingFramesRemaining = newInfo.breedingFramesRemaining;
                 boolean applyMotion = isGuest() || newInfo.data.aggroPlayer;
                 oldInfo.data.aggroPlayer = newInfo.data.aggroPlayer;
                 oldInfo.provokedBy = newInfo.provokedBy; oldInfo.pursuitTarget = newInfo.pursuitTarget;
@@ -968,6 +1028,8 @@ public final class LanCoop implements AutoCloseable {
                             motion.target(newInfo.data.position.x, newInfo.data.position.y, System.nanoTime());
                             game.map.pokemon.values().removeIf(p -> p == existing);
                             existing.position.set(newInfo.data.position);
+                            Tile ground = existing.mapTiles.get(existing.position);
+                            existing.inWater = ground != null && ground.name.contains("water") && !ground.name.contains("_tidal");
                             indexValue(game.map.pokemon, existing.position, existing);
                             game.map.refreshOnscreenPokemon = true;
                         }
@@ -1013,22 +1075,9 @@ public final class LanCoop implements AutoCloseable {
 
     private static void putTarget(Map<String,String> map,String key,String target) { if(target==null) map.remove(key); else map.put(key,target); }
     boolean isAuthorityForBreeding(Pokemon pokemon) {
-        if (session == null || game == null || game.player == null) return true;
-        if (pokemon.lanOwnerId != null) return session.id().equals(pokemon.lanOwnerId);
-        if (pokemon.previousOwner != null) return pokemon.previousOwner == game.player;
-        if (!isGuest()) return true;
-        if (world == null) return true;
-        float myDist2 = pokemon.position.dst2(game.player.position);
-        for (Pose peer : session.peers().values()) {
-            if (peer.id.equals(session.id())) continue;
-            if (peer.mapId == null || !peer.mapId.equals(world.mapId)) continue;
-            float peerDist2 = (peer.x - pokemon.position.x) * (peer.x - pokemon.position.x)
-                            + (peer.y - pokemon.position.y) * (peer.y - pokemon.position.y);
-            if (peerDist2 < myDist2 || (peerDist2 == myDist2 && peer.id.compareTo(session.id()) < 0)) {
-                return false;
-            }
-        }
-        return true;
+        // The graphical host runs native upkeep for the shared world; a
+        // dedicated host runs DedicatedSimulation. Guests only render it.
+        return !isGuest() && isWorldCreature(pokemon);
     }
     boolean managesAggression(Pokemon pokemon) {
         return isWorldCreature(pokemon) && pokemon.previousOwner == null && pokemon.lanOwnerId == null
@@ -1253,7 +1302,8 @@ public final class LanCoop implements AutoCloseable {
                 throw new IllegalArgumentException("Invalid world coordinates");
         }
         float width = value.topRight.x - value.bottomLeft.x, height = value.topRight.y - value.bottomLeft.y;
-        if (width <= 0 || height <= 0 || width > 16384 || height > 16384
+        // Allow wider procedural islands while keeping the previous total minimap pixel budget.
+        if (width <= 0 || height <= 0 || width > 24576 || height > 24576 || width * height > 16384f * 16384f
                 || value.spawn.x < value.bottomLeft.x || value.spawn.x > value.topRight.x
                 || value.spawn.y < value.bottomLeft.y || value.spawn.y > value.topRight.y)
             throw new IllegalArgumentException("Invalid world bounds");
@@ -1325,27 +1375,46 @@ public final class LanCoop implements AutoCloseable {
             saveHostSnapshot(); flushPlayerSaves();
             if (failure != null) throw new IllegalStateException(failure);
         }
-        try { java.nio.file.Files.deleteIfExists(java.nio.file.Paths.get(pendingSavePath() + ".json.zip")); }
+        try { java.nio.file.Files.deleteIfExists(com.pkmngen.game.util.Save.resolvePath(pendingSavePath() + ".json.zip")); }
         catch (IOException error) { throw new IllegalStateException("Cannot clear trade journal", error); }
         checkpointPrivate();
     }
     void discardTrade() {
-        try { java.nio.file.Files.deleteIfExists(java.nio.file.Paths.get(pendingSavePath() + ".json.zip")); }
+        try { java.nio.file.Files.deleteIfExists(com.pkmngen.game.util.Save.resolvePath(pendingSavePath() + ".json.zip")); }
         catch (IOException error) { throw new IllegalStateException("Cannot clear trade journal", error); }
     }
 
+    static final class GuestStorage {
+        Map<String, ArrayList<Network.PokemonData>> boxes = new HashMap<>();
+    }
+
     private String playerSavePath() { return "coop-player-" + world.worldUid + "-" + playerIdentity; }
+    private String storageSavePath() { return "coop-storage-" + world.worldUid + "-" + playerIdentity; }
     private String pendingSavePath() { return "coop-pending-" + world.worldUid + "-" + playerIdentity; }
     boolean saveGuest() { return saveGuest(false); }
     private boolean saveGuest(boolean clearJournal) {
         if (isGuest() && initialized && pendingTransaction == null) {
             try {
                 com.google.gson.JsonElement snapshot = Json.gson.toJsonTree(new Network.PlayerData(game.player));
+                final GuestStorage storage = new GuestStorage();
+                for (Map.Entry<String, Route> entry : routes.entrySet()) {
+                    if (entry.getValue() != null && !entry.getValue().storedPokemon.isEmpty()) {
+                        ArrayList<Network.PokemonData> list = new ArrayList<>();
+                        for (Pokemon p : entry.getValue().storedPokemon) {
+                            list.add(new Network.PokemonData(p));
+                        }
+                        storage.boxes.put(entry.getKey(), list);
+                    }
+                }
                 String path = playerSavePath(), journalPath = pendingSavePath() + ".json.zip";
+                String storagePath = storageSavePath();
                 disk.submit(() -> {
                     try {
                         Save.saveData(snapshot, path);
-                        if (clearJournal) java.nio.file.Files.deleteIfExists(java.nio.file.Paths.get(journalPath));
+                        if (!storage.boxes.isEmpty()) {
+                            Save.saveData(storage, storagePath);
+                        }
+                        if (clearJournal) java.nio.file.Files.deleteIfExists(com.pkmngen.game.util.Save.resolvePath(journalPath));
                     }
                     catch (Exception error) { failure = "Cannot persist co-op player: " + error.getMessage(); }
                 });

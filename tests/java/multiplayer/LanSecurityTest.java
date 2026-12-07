@@ -36,12 +36,11 @@ public final class LanSecurityTest {
     private static void malformedPeersAreIsolated() throws Exception {
         String[] badHello = {
             "{\"type\":\"CAS\",\"key\":\"bad\",\"revision\":0,\"json\":\"{}\"}",
-            "{\"type\":\"HELLO\",\"version\":2,\"name\":\"x\"}",
             "{\"type\":\"HELLO\",\"version\":\"1\",\"name\":\"x\"}",
-            "{\"type\":\"HELLO\",\"version\":1,\"name\":\"x\",\"actor\":\"host\"}",
-            "{\"type\":\"HELLO\",\"version\":1,\"name\":\"x\",\"name\":\"y\"}",
-            "{\"type\":\"HELLO\",\"version\":1,\"name\":{\"class\":\"java.lang.Runtime\"}}",
-            "{\"type\":\"HELLO\",\"version\":1,\"name\":\"x\"} {}",
+            "{\"type\":\"HELLO\",\"version\":" + LanSession.PROTOCOL_VERSION + ",\"name\":\"x\",\"actor\":\"host\"}",
+            "{\"type\":\"HELLO\",\"version\":" + LanSession.PROTOCOL_VERSION + ",\"name\":\"x\",\"name\":\"y\"}",
+            "{\"type\":\"HELLO\",\"version\":" + LanSession.PROTOCOL_VERSION + ",\"name\":{\"class\":\"java.lang.Runtime\"}}",
+            "{\"type\":\"HELLO\",\"version\":" + LanSession.PROTOCOL_VERSION + ",\"name\":\"x\"} {}",
             "{type:'HELLO',version:1,name:'x'}"
         };
         try (LanSession host = host(); LanSession good = LanSession.join("127.0.0.1", host.port(), "good")) {
@@ -107,7 +106,7 @@ public final class LanSecurityTest {
             Thread server = new Thread(() -> {
                 try (Socket peer = fake.accept()) {
                     read(peer);
-                    send(peer, "{\"type\":\"WELCOME\",\"version\":1,\"id\":\"fixture-id\"}");
+                    send(peer, "{\"type\":\"WELCOME\",\"version\":" + LanSession.PROTOCOL_VERSION + ",\"id\":\"fixture-id\"}");
                     send(peer, "{\"type\":\"READY\"}");
                 } catch (Throwable error) { serverFailure.set(error); }
             }, "malicious-host-fixture");
@@ -127,7 +126,7 @@ public final class LanSecurityTest {
             Thread server = new Thread(() -> {
                 try (Socket peer = fake.accept()) {
                     read(peer);
-                    send(peer, "{\"type\":\"WELCOME\",\"version\":1,\"id\":\"self\"}");
+                    send(peer, "{\"type\":\"WELCOME\",\"version\":" + LanSession.PROTOCOL_VERSION + ",\"id\":\"self\"}");
                     send(peer, posePacket("self", "fixture", "0", "0", "-1"));
                     send(peer, "{\"type\":\"READY\"}");
                     finished.await(5000, java.util.concurrent.TimeUnit.MILLISECONDS);
@@ -157,7 +156,7 @@ public final class LanSecurityTest {
     private static void handshakePrecedesHeartbeats() throws Exception {
         try (LanSession host = host(); Socket delayed = socket(host.port())) {
             Thread.sleep(1250);
-            send(delayed, "{\"type\":\"HELLO\",\"version\":1,\"name\":\"delayed\"}");
+            send(delayed, "{\"type\":\"HELLO\",\"version\":" + LanSession.PROTOCOL_VERSION + ",\"name\":\"delayed\"}");
             check("WELCOME".equals(read(delayed).get("type").getAsString()), "WELCOME must precede heartbeat");
         }
     }
@@ -169,7 +168,7 @@ public final class LanSecurityTest {
         Socket socket = new Socket("127.0.0.1", port); socket.setSoTimeout(5000); return socket;
     }
     static String rawJoin(Socket socket) throws Exception {
-        send(socket, "{\"type\":\"HELLO\",\"version\":1,\"name\":\"raw\"}");
+        send(socket, "{\"type\":\"HELLO\",\"version\":" + LanSession.PROTOCOL_VERSION + ",\"name\":\"raw\"}");
         String identity = null;
         while (true) {
             JsonObject frame = read(socket);

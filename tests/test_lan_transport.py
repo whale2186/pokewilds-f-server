@@ -31,6 +31,7 @@ class LanTransportTest(unittest.TestCase):
     def test_interaction_routing_and_durable_decisions(self): self.run_fixture("LanInteractionTest")
 
     def test_snapshot_pose_cas_and_capacity(self): self.run_fixture("LanSessionTest")
+    def test_client_server_version_gate(self): self.run_fixture("LanVersionTest")
     def test_untrusted_packets_and_identity(self): self.run_fixture("LanSecurityTest")
     def test_disconnect_and_worker_lifecycle(self): self.run_fixture("LanLifecycleTest")
     def test_roster_overflow_and_invalid_leave_regressions(self): self.run_fixture("LanDisconnectRegressionTest")

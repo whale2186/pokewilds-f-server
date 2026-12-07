@@ -47,7 +47,7 @@ final class LanBattleScreen {
                 for(int i=0;i<4;i++) BattleWindow.text(game,choices[i],48,32-8*i,13);
                 if(arrow==null) arrow=new Sprite(BattleWindow.texture("battle/arrow_right1.png"),0,0,5,7);
                 game.uiBatch.draw(arrow,cursor==4?0:41,cursor==4?8:32-8*cursor);
-                BattleWindow.text(game,"EXIT",8,8,4);
+                BattleWindow.text(game,"BACK",8,8,4);
                 Attack move=cursor<4?game.battle.attacks.get(choices[cursor].toLowerCase(java.util.Locale.ROOT)):null;
                 if(move!=null) {
                     BattleWindow.text(game,move.type,16,56,11);
@@ -57,9 +57,13 @@ final class LanBattleScreen {
                 game.uiBatch.draw(BattleWindow.texture("textbox_bg1.png"),0,0);
                 List<String> text=LanHudLayout.wrap(status==null?"":status,144,t->t.length()*8);
                 for(int i=0;i<Math.min(2,text.size());i++) BattleWindow.text(game,text.get(i),8,32-12*i,18);
-                rect(104,1,55,16,new Color(.82f,.9f,1,1));
                 game.font.getData().setScale(.7f);game.font.setColor(Color.BLACK);
-                game.font.draw(game.uiBatch,choices[0].equals("Continue")?"CONTINUE":"EXIT",109,12);
+                for (int i = 0; i < choices.length; i++) {
+                    float x = choices.length == 1 ? 88 : 4 + i * 78;
+                    rect(x, 1, choices.length == 1 ? 70 : 74, 16,
+                            i == cursor ? new Color(.65f,.83f,1,1) : new Color(.90f,.92f,.95f,1));
+                    game.font.draw(game.uiBatch, choices[i].toUpperCase(java.util.Locale.ROOT), x + 5, 12);
+                }
             }
         } finally {
             game.uiBatch.setColor(batch);game.font.getData().setScale(sx,sy);game.font.setColor(font);
@@ -74,7 +78,11 @@ final class LanBattleScreen {
         if(count==5) {
             if(x>=40 && x<=160 && y>=4 && y<40) return Math.min(3,(int)((40-y)/8));
             if(x>=0 && x<40 && y>=0 && y<=18) return 4;
-        } else if(x>=104 && x<=160 && y>=0 && y<=18) return 0;
+        } else if (y >= 1 && y <= 17) {
+            if (count == 1 && x >= 88 && x <= 158) return 0;
+            if (count == 2 && x >= 4 && x <= 78) return 0;
+            if (count == 2 && x >= 82 && x <= 156) return 1;
+        }
         return -1;
     }
     void reset() { previousOwn=previousEnemy=-1;ownHit=enemyHit=0; }

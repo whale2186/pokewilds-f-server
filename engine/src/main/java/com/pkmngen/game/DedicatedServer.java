@@ -18,12 +18,26 @@ public final class DedicatedServer {
     }
 
     public static void main(String[] args) {
+        if (args.length == 1 && "--protocol-version".equals(args[0])) {
+            System.out.println(LanSession.PROTOCOL_VERSION);
+            return;
+        }
         try {
-            if (args.length < 1 || args.length > 2 || !args[0].matches("[A-Za-z0-9_-]{1,32}"))
-                throw new IllegalArgumentException("Usage: --server <saved-world> [port]");
-            int port = args.length == 2 ? Integer.parseInt(args[1]) : 54555;
+            if (args.length < 1 || !args[0].matches("[A-Za-z0-9_-]{1,32}"))
+                throw new IllegalArgumentException("Usage: --server <world> [port] [--procedural [--world-size=S|M]]");
+            int option = 1;
+            int port = option < args.length && !args[option].startsWith("--") ? Integer.parseInt(args[option++]) : 54555;
             if (port < 1 || port > 65535) throw new IllegalArgumentException("Port must be 1..65535");
-            run(args[0], port);
+            boolean procedural = false;
+            WorldSize size = null;
+            for (; option < args.length; option++) {
+                String arg = args[option];
+                if (arg.equals("--procedural") && !procedural) procedural = true;
+                else if (arg.startsWith("--world-size=") && size == null) size = WorldSize.parseDedicated(arg.substring("--world-size=".length()));
+                else throw new IllegalArgumentException("Unknown or repeated world option: " + arg);
+            }
+            if (size != null && !procedural) throw new IllegalArgumentException("--world-size requires --procedural");
+            run(args[0], port, size == null && procedural ? WorldSize.S : size);
         } catch (Exception error) {
             System.err.println("Dedicated server: " + error.getMessage());
             System.exit(1);
@@ -42,7 +56,7 @@ public final class DedicatedServer {
         }
     }
 
-    private static Snapshot load(String name, Path directory, int port) throws Exception {
+    private static Snapshot load(String name, Path directory, int port, WorldSize requestedSize) throws Exception {
         Path snapshot = directory.resolve("dedicated-state.json.zip");
         if (Files.exists(snapshot)) {
             Snapshot restored = read(snapshot, Snapshot.class);
@@ -60,7 +74,9 @@ public final class DedicatedServer {
             try (java.net.ServerSocket probe = new java.net.ServerSocket()) {
                 probe.bind(new java.net.InetSocketAddress("0.0.0.0", port));
             }
-            return DedicatedWorld.generate(name, new Random().nextLong());
+            WorldSize size = requestedSize == null ? WorldSize.S : requestedSize;
+            System.out.println("Generating procedural island world-size=" + size);
+            return DedicatedWorld.generate(name, new Random().nextLong(), size);
         }
         Network.GameSaveData game = read(directory.resolve("game.json.zip"), Network.GameSaveData.class);
         Network.MapSaveData map = read(directory.resolve("map" + game.currMapId + ".json.zip"), Network.MapSaveData.class);
@@ -101,6 +117,7 @@ public final class DedicatedServer {
     }
 
     static void addTile(Snapshot state, Network.TileData tile, int layer) {
+        if (layer == -1) WorldTerrain.normalizeOverworld(tile);
         tile.interiorIndex = layer;
         state.resources.put("tile:" + layer + ":" + (int)tile.pos.x + ":" + (int)tile.pos.y, Json.gson.toJson(tile));
     }
@@ -151,14 +168,17 @@ public final class DedicatedServer {
         return false;
     }
 
-    private static void run(String name, int port) throws Exception {
+    private static void run(String name, int port, WorldSize requestedSize) throws Exception {
         Path directory = Paths.get(name + ".sav");
         Files.createDirectories(directory);
         // Prevent two authorities from writing the same dedicated world.
         try (java.nio.channels.FileChannel channel = java.nio.channels.FileChannel.open(directory.resolve("dedicated.lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
              java.nio.channels.FileLock lock = channel.tryLock()) {
             if (lock == null) throw new IOException("World is already running");
-            Snapshot state = load(name, directory, port);
+            if (requestedSize != null && (Files.exists(directory.resolve("dedicated-state.json.zip"))
+                    || Files.exists(directory.resolve("game.json.zip"))))
+                System.out.println("Loading saved world; generation options apply only to new worlds.");
+            Snapshot state = load(name, directory, port, requestedSize);
             DedicatedWorld.addBuildingRoutes(state.world);
             LanCoop.validateWorld(state.world);
             final LanSession[] authority = new LanSession[1];
@@ -188,6 +208,7 @@ public final class DedicatedServer {
                 }, "dedicated-console");
                 console.setDaemon(true); console.start();
                 DedicatedSimulation simulation = new DedicatedSimulation(state.world, new Random());
+                DedicatedTides tides = new DedicatedTides();
                 try {
                     while (session.isConnected()) {
                         Thread.sleep(250);
@@ -212,6 +233,7 @@ public final class DedicatedServer {
                             session.drainTransactions();
                         }
                         simulation.tick(session,15,false);
+                        tides.tick(session);
                         if (System.nanoTime() - lastSave >= 30_000_000_000L) {
                             save(directory, state, session); lastSave = System.nanoTime();
                         }

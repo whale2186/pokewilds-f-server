@@ -1,5 +1,6 @@
 package com.pkmngen.game;
 
+import com.badlogic.gdx.Application.ApplicationType;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
@@ -49,7 +50,27 @@ final class TitleMenu extends Action {
         skipOpeningInput = true;
         Gdx.input.setInputProcessor(new InputAdapter() {
             @Override public boolean keyTyped(char c) { return type(c); }
+            @Override public boolean keyDown(int keycode) {
+                if (keycode == Input.Keys.BACKSPACE || keycode == Input.Keys.DEL) {
+                    return type('\b');
+                }
+                return false;
+            }
         });
+    }
+
+    private void promptEdit() {
+        if (!editing()) return;
+        String title = screen == Screen.SERVERS ? "Player Name" : selected == 0 ? "Server Name" : selected == 1 ? "Server Address" : "Port";
+        Gdx.input.getTextInput(new Input.TextInputListener() {
+            @Override public void input(String text) {
+                if (screen == Screen.SERVERS) { playerName = text; game.rememberPlayerProfile(text); }
+                else if (selected == 0) serverName = text;
+                else if (selected == 1) endpoint = text;
+                else port = text;
+            }
+            @Override public void canceled() {}
+        }, title, value(), "Enter " + title);
     }
 
     private boolean editing() { return screen == Screen.ADD && selected < 3 || screen == Screen.SERVERS && selected == 0; }
@@ -178,6 +199,7 @@ final class TitleMenu extends Action {
             if (row >= 0) {
                 select(row);
                 if (!editing() && !(screen == Screen.SERVERS && row > 0 && row < connectRow())) activate();
+                else if (editing() && Gdx.app != null && Gdx.app.getType() == ApplicationType.Android) promptEdit();
             }
             return;
         }
@@ -186,7 +208,10 @@ final class TitleMenu extends Action {
                     || InputProcessor.startJustPressed && !Gdx.input.isKeyPressed(InputProcessor.keyboardStart)
                     || InputProcessor.aJustPressed && !Gdx.input.isKeyPressed(InputProcessor.keyboardA)
                 : InputProcessor.menuConfirmJustPressed();
-        if (confirm) activate();
+        if (confirm) {
+            if (editing() && Gdx.app != null && Gdx.app.getType() == ApplicationType.Android) promptEdit();
+            else activate();
+        }
     }
 
     @Override public void step(Game ignored) {

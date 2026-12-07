@@ -1024,7 +1024,6 @@ class DrawPokemonMenu extends Menu {
       }
 
       public void swapPokemon(Game game, Pokemon pokemon, boolean toParty) {
-         if (game.coop != null) return; // Shared storage needs its own transactional protocol.
          if (toParty) {
             game.player.pokemon.add(pokemon);
             DrawPokemonMenu.storageChestTile.routeBelongsTo.storedPokemon.remove(pokemon);
@@ -1035,7 +1034,6 @@ class DrawPokemonMenu extends Menu {
       }
 
       public void releasePokemon(Game game, Pokemon pokemon, boolean inParty) {
-         if (game.coop != null && !inParty) return;
          if (inParty) {
             game.player.pokemon.remove(pokemon);
          } else {
@@ -1044,12 +1042,6 @@ class DrawPokemonMenu extends Menu {
       }
 
       public Action getAction(Game game, String word, Menu prevMenu) {
-         if (game.coop != null && (word.equals("STORE") || word.equals("TAKE")
-                 || word.equals("RELEASE") && DrawPokemonMenu.allPokemon != game.player.pokemon)) {
-            game.insertAction(this.prevMenu);
-            return new DisplayText(game, "Shared storage is unavailable in LAN co-op. Use your party or DROP instead.", null, null,
-                    new SetField(this.prevMenu, "disabled", false, null));
-         }
          if (!word.equals("STORE") && !word.equals("TAKE")) {
             if (word.equals("RELEASE")) {
                if (DrawPokemonMenu.allPokemon == game.player.pokemon && game.player.pokemon.size() <= 1) {

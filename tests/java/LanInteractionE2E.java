@@ -15,6 +15,7 @@ public final class LanInteractionE2E extends Game {
     private Pokemon original;
     private Pokemon traded;
     private long dropEdits;
+    private boolean sawBattleCommands;
     private int partyHp;
     private final java.nio.file.Path barrier=java.nio.file.Paths.get(System.getProperty("e2e.barrier"));
     private String role() { return host?"battler":"viewer"; }
@@ -98,14 +99,28 @@ public final class LanInteractionE2E extends Game {
                 if(state.startsWith("Player is busy")) sawBusy=true;
                 String trace=java.util.Arrays.toString(choices)+" "+state;
                 if(!trace.equals(lastDialog)) { System.out.println("E2E DIALOG "+trace); lastDialog=trace; }
-                if(choices.length==5 && !Gdx.files.local("player-battle.png").exists()) {
-                    com.badlogic.gdx.graphics.Pixmap image=com.badlogic.gdx.utils.ScreenUtils.getFrameBufferPixmap(0,0,Gdx.graphics.getWidth(),Gdx.graphics.getHeight());
-                    try { com.badlogic.gdx.graphics.PixmapIO.writePNG(Gdx.files.local("player-battle.png"),image,-1,true); } finally { image.dispose(); }
-                }
+                if (choices.length == 5) capture("player-battle.png");
+                else if (choices[0].equals("Fight")) capture("player-battle-commands.png");
                 int choice = 0;
-                if (choices[0].equals("Battle")) choice = phase == 0 ? 1 : 0;
+                if (choices[0].equals("Fight")) {
+                    sawBattleCommands = choices.length == 2 && "Forfeit".equals(choices[1]);
+                    if (phase == 4) {
+                        mark("rematch");
+                        if (!host || !both("rematch")) return;
+                        choice = 1;
+                    }
+                } else if (choices[0].equals("Keep playing") && phase == 4) {
+                    if (!"Forfeit this match?".equals(state)) throw new AssertionError("Missing forfeit confirmation");
+                    choice = 1;
+                } else if (choices[0].equals("Battle")) choice = phase == 0 ? 1 : 0;
                 else if (choices[0].startsWith("Waiting") || choices[0].equals("Cancel") || choices[0].equals("Forfeit")) return;
-                else if (choices[0].equals("Close") && phase>0 && phase<10) phase = 3;
+                else if (choices[0].equals("Close") && phase > 0 && phase < 10) {
+                    if (phase == 4) {
+                        String expected = host ? "You forfeited." : "Opponent forfeited. You won!";
+                        if (!expected.equals(state)) throw new AssertionError("Wrong forfeit outcome: " + state);
+                        phase = 5;
+                    } else phase = 3;
+                }
                 Field cursor = dialog.getClass().getDeclaredField("cursor"); cursor.setAccessible(true); cursor.setInt(dialog, choice);
                 InputProcessor.aJustPressed = true; lastClick = System.nanoTime();
                 return;
@@ -121,12 +136,24 @@ public final class LanInteractionE2E extends Game {
                 if (coop.interactWithPlayer()) phase = 2;
             }
             if (phase == 3) {
+                mark("played");
+                if (!both("played")) return;
+                phase = 4;
+                if (host && !coop.interactWithPlayer()) { phase = 3; return; }
+            }
+            if (phase == 5) {
+                if (!sawBattleCommands) throw new AssertionError("Player battle skipped the Fight/Forfeit command screen");
                 if (player.pokemon.get(0).currentStats.get("hp")!=partyHp) throw new AssertionError("PvP damaged the real party");
                 if (player.pokemon.get(0) != original) throw new AssertionError("PvP modified party identity");
                 if (finished == 0) { finished = System.nanoTime(); System.out.println("PASS trade and PvP"); }
                 if (System.nanoTime() - finished > 1_000_000_000L) Gdx.app.exit();
             }
         } catch (Throwable error) { error.printStackTrace(); System.exit(1); }
+    }
+    private static void capture(String name) {
+        if (Gdx.files.local(name).exists()) return;
+        com.badlogic.gdx.graphics.Pixmap image=com.badlogic.gdx.utils.ScreenUtils.getFrameBufferPixmap(0,0,Gdx.graphics.getWidth(),Gdx.graphics.getHeight());
+        try { com.badlogic.gdx.graphics.PixmapIO.writePNG(Gdx.files.local(name),image,-1,true); } finally { image.dispose(); }
     }
     public static void main(String[] args) {
         Lwjgl3ApplicationConfiguration config = new Lwjgl3ApplicationConfiguration();

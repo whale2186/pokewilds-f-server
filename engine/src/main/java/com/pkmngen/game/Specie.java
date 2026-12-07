@@ -328,6 +328,10 @@ public class Specie {
          newName = "combee";
       }
 
+      if (this.name.equalsIgnoreCase("nidoran")) {
+         newName = "nidoran_f";
+      }
+
       String path = "";
       if (creditedPokemon.contains(newName)) {
          path = "credited/";
@@ -739,6 +743,61 @@ public class Specie {
       this.learnSet = gen2Attacks.get(newName);
    }
 
+   private void sliceOverworldSprites(Texture text, boolean flip) {
+      boolean horizontal = text.getWidth() >= text.getHeight();
+      int col = 0;
+      int row = 0;
+
+      this.movingSprites.put("left", new Sprite(text, col * 16, row * 16, 16, 16));
+      this.altMovingSprites.put("left", new Sprite(text, col * 16, row * 16, 16, 16));
+      this.movingSprites.put("right", new Sprite(text, col * 16, row * 16, 16, 16));
+      this.movingSprites.get("right").flip(true, false);
+      this.altMovingSprites.put("right", new Sprite(text, col * 16, row * 16, 16, 16));
+      this.altMovingSprites.get("right").flip(true, false);
+
+      if (horizontal) col++; else row++;
+      this.standingSprites.put("left", new Sprite(text, col * 16, row * 16, 16, 16));
+      this.standingSprites.put("right", new Sprite(text, col * 16, row * 16, 16, 16));
+      this.standingSprites.get("right").flip(true, false);
+
+      if (horizontal) col++; else row++;
+      this.movingSprites.put("up", new Sprite(text, col * 16, row * 16, 16, 16));
+      this.altMovingSprites.put("up", new Sprite(text, col * 16, row * 16, 16, 16));
+      if (flip) {
+         this.altMovingSprites.get("up").flip(true, false);
+      }
+
+      if (horizontal) col++; else row++;
+      this.standingSprites.put("up", new Sprite(text, col * 16, row * 16, 16, 16));
+
+      if (horizontal) col++; else row++;
+      this.movingSprites.put("down", new Sprite(text, col * 16, row * 16, 16, 16));
+      this.altMovingSprites.put("down", new Sprite(text, col * 16, row * 16, 16, 16));
+      if (flip) {
+         this.altMovingSprites.get("down").flip(true, false);
+      }
+
+      if (horizontal) col++; else row++;
+      this.standingSprites.put("down", new Sprite(text, col * 16, row * 16, 16, 16));
+
+      this.avatarSprites.add(this.standingSprites.get("down"));
+      this.avatarSprites.add(this.movingSprites.get("down"));
+      this.avatarSprites.add(this.standingSprites.get("down"));
+      this.avatarSprites.add(this.altMovingSprites.get("down"));
+
+      for (String key : new ArrayList<>(this.standingSprites.keySet())) {
+         this.standingSprites.put(key + "_running", this.standingSprites.get(key));
+      }
+
+      for (String key : new ArrayList<>(this.movingSprites.keySet())) {
+         this.movingSprites.put(key + "_running", this.movingSprites.get(key));
+      }
+
+      for (String key : new ArrayList<>(this.altMovingSprites.keySet())) {
+         this.altMovingSprites.put(key + "_running", this.altMovingSprites.get(key));
+      }
+   }
+
    void loadOverworldSprites() {
       if (this.name.equals("pikachu") || this.name.equals("raichu")) {
          Texture text = TextureCache.get(Gdx.files.internal("pokemon/" + this.name + "_surf.png"));
@@ -762,42 +821,7 @@ public class Specie {
       if (filehandle.exists()) {
          boolean flip = true;
          Texture text = TextureCache.get(filehandle);
-         int row = 0;
-         int col = 0;
-         this.movingSprites.put("left", new Sprite(text, col * 16, row * 16, 16, 16));
-         this.altMovingSprites.put("left", new Sprite(text, col * 16, row * 16, 16, 16));
-         this.movingSprites.put("right", new Sprite(text, col * 16, row * 16, 16, 16));
-         this.movingSprites.get("right").flip(true, false);
-         this.altMovingSprites.put("right", new Sprite(text, col * 16, row * 16, 16, 16));
-         this.altMovingSprites.get("right").flip(true, false);
-         this.standingSprites.put("left", new Sprite(text, col * 16, ++row * 16, 16, 16));
-         this.standingSprites.put("right", new Sprite(text, col * 16, row * 16, 16, 16));
-         this.standingSprites.get("right").flip(true, false);
-         this.movingSprites.put("up", new Sprite(text, col * 16, ++row * 16, 16, 16));
-         this.altMovingSprites.put("up", new Sprite(text, col * 16, row * 16, 16, 16));
-         this.altMovingSprites.get("up").flip(true, false);
-         this.standingSprites.put("up", new Sprite(text, col * 16, ++row * 16, 16, 16));
-         this.movingSprites.put("down", new Sprite(text, col * 16, ++row * 16, 16, 16));
-         this.altMovingSprites.put("down", new Sprite(text, col * 16, row * 16, 16, 16));
-         this.altMovingSprites.get("down").flip(true, false);
-         this.standingSprites.put("down", new Sprite(text, col * 16, ++row * 16, 16, 16));
-         this.avatarSprites.add(this.standingSprites.get("down"));
-         this.avatarSprites.add(this.movingSprites.get("down"));
-         this.avatarSprites.add(this.standingSprites.get("down"));
-         this.avatarSprites.add(this.altMovingSprites.get("down"));
-
-         for (String key : new ArrayList<>(this.standingSprites.keySet())) {
-            this.standingSprites.put(key + "_running", this.standingSprites.get(key));
-         }
-
-         for (String key : new ArrayList<>(this.movingSprites.keySet())) {
-            this.movingSprites.put(key + "_running", this.movingSprites.get(key));
-         }
-
-         for (String key : new ArrayList<>(this.altMovingSprites.keySet())) {
-            this.altMovingSprites.put(key + "_running", this.altMovingSprites.get(key));
-         }
-
+         this.sliceOverworldSprites(text, flip);
          this.loadEggTextures("mods/pokemon/" + this.name + "/back.png");
       } else if (this.name.equals("aexeggutor")) {
          Texture text = TextureCache.get(Gdx.files.internal("pokemon/" + this.name + "_ow.png"));
@@ -968,48 +992,7 @@ public class Specie {
             if (filehandle.exists()) {
                flip = false;
                Texture text = TextureCache.get(filehandle);
-               int row = 0;
-               int col = 0;
-               this.movingSprites.put("left", new Sprite(text, col * 16, row * 16, 16, 16));
-               this.altMovingSprites.put("left", new Sprite(text, col * 16, row * 16, 16, 16));
-               this.altMovingSprites.put("right", new Sprite(text, col * 16, row * 16, 16, 16));
-               this.altMovingSprites.get("right").flip(true, false);
-               this.movingSprites.put("right", new Sprite(text, col * 16, row * 16, 16, 16));
-               this.movingSprites.get("right").flip(true, false);
-               this.standingSprites.put("left", new Sprite(text, col * 16, ++row * 16, 16, 16));
-               this.standingSprites.put("right", new Sprite(text, col * 16, row * 16, 16, 16));
-               this.standingSprites.get("right").flip(true, false);
-               this.movingSprites.put("up", new Sprite(text, col * 16, ++row * 16, 16, 16));
-               this.altMovingSprites.put("up", new Sprite(text, col * 16, row * 16, 16, 16));
-               if (flip) {
-                  this.altMovingSprites.get("up").flip(true, false);
-               }
-
-               this.standingSprites.put("up", new Sprite(text, col * 16, ++row * 16, 16, 16));
-               this.movingSprites.put("down", new Sprite(text, col * 16, ++row * 16, 16, 16));
-               this.altMovingSprites.put("down", new Sprite(text, col * 16, row * 16, 16, 16));
-               if (flip) {
-                  this.altMovingSprites.get("down").flip(true, false);
-               }
-
-               this.standingSprites.put("down", new Sprite(text, col * 16, ++row * 16, 16, 16));
-               this.avatarSprites.add(this.standingSprites.get("down"));
-               this.avatarSprites.add(this.movingSprites.get("down"));
-               this.avatarSprites.add(this.standingSprites.get("down"));
-               this.avatarSprites.add(this.altMovingSprites.get("down"));
-
-               for (String key : new ArrayList<>(this.standingSprites.keySet())) {
-                  this.standingSprites.put(key + "_running", this.standingSprites.get(key));
-               }
-
-               for (String key : new ArrayList<>(this.movingSprites.keySet())) {
-                  this.movingSprites.put(key + "_running", this.movingSprites.get(key));
-               }
-
-               for (String key : new ArrayList<>(this.altMovingSprites.keySet())) {
-                  this.altMovingSprites.put(key + "_running", this.altMovingSprites.get(key));
-               }
-
+               this.sliceOverworldSprites(text, flip);
                return;
             }
 

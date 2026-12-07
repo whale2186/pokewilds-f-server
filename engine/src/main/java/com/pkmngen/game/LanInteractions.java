@@ -11,7 +11,7 @@ final class LanInteractions {
     private final Game game;
     private final LanCoop coop;
     private final LanBattleScreen battleScreen;
-    private boolean turnPending;
+    private boolean turnPending, battleFinished;
     private long revealUntil;
     private StringBuilder battleLog;
     private Dialog dialog;
@@ -104,6 +104,11 @@ final class LanInteractions {
                             else { if (prepared) { coop.discardTrade(); prepared = false; } end(false); }
                         }
                         break;
+                    case "forfeit":
+                        if ("battle".equals(kind) && offered != null && opponent != null && !battleFinished) {
+                            finishBattle("Opponent forfeited. You won!");
+                        }
+                        break;
                     case "accept": if (leader && !accepted) { accepted = true; choosePokemon(); } break;
                     case "offer":
                         if (!accepted || confirmed || !valid(packet.pokemon)) break;
@@ -116,11 +121,11 @@ final class LanInteractions {
                         if (!"trade".equals(kind) || offered == null || opponent == null) break;
                         remoteConfirmed = true; maybeCommit(); break;
                     case "move":
-                        if (!leader || !"battle".equals(kind) || packet.turn != turn || theirMove != -1
+                        if (battleFinished || !leader || !"battle".equals(kind) || packet.turn != turn || theirMove != -1
                                 || opponent == null || packet.move < 0 || packet.move >= 4) break;
                         theirMove = packet.move; resolve(); break;
                     case "result":
-                        if (leader || !"battle".equals(kind) || packet.turn != turn || myMove < 0 || offered == null) break;
+                        if (battleFinished || leader || !"battle".equals(kind) || packet.turn != turn || myMove < 0 || offered == null) break;
                         if (packet.hp < 0 || packet.hp > offered.maxStats.get("hp") || packet.otherHp < 0
                                 || packet.otherHp > opponent.maxStats.get("hp")) break;
                         offered.currentStats.put("hp", packet.hp); opponent.currentStats.put("hp", packet.otherHp);
@@ -131,7 +136,9 @@ final class LanInteractions {
             }
         }
         if (dialog != null && !coop.session().peers().containsKey(peer)) {
-            if (decisionTransaction == null) {
+            if ("battle".equals(kind) && offered != null && opponent != null) {
+                if (!battleFinished) finishBattle("Opponent disconnected. Match ended.");
+            } else if (decisionTransaction == null) {
                 if (prepared && coop.session().resource("trade:" + token) != null) commitTrade();
                 else { if (prepared) { coop.discardTrade(); prepared = false; } end(false); }
             }
@@ -179,7 +186,7 @@ final class LanInteractions {
                 confirmed = true; send("confirm"); status = "Waiting for confirmation";
                 show(new String[]{"Waiting..."}, i -> {}); maybeCommit();
             });
-        } else moves();
+        } else commands();
     }
     private void maybeCommit() {
         if (leader && confirmed && remoteConfirmed && !committed && decisionTransaction == null) {
@@ -211,19 +218,39 @@ final class LanInteractions {
         coop.hud.chat.add("Received " + opponent.nickname + " from " + remoteName + "!", System.nanoTime());
         end(false);
     }
+    private void commands() {
+        status = "Turn " + (turn + 1) + ": choose an action.";
+        show(new String[]{"Fight", "Forfeit"}, index -> {
+            if (index == 0) moves(); else confirmForfeit(this::commands);
+        }, () -> confirmForfeit(this::commands));
+    }
+    private void confirmForfeit(Runnable back) {
+        status = "Forfeit this match?";
+        show(new String[]{"Keep playing", "Forfeit"}, index -> {
+            if (index == 0) { back.run(); return; }
+            send("forfeit");
+            finishBattle("You forfeited.");
+        }, back);
+    }
+    private void waitingForTurn() {
+        status = "Waiting for opponent";
+        Runnable forfeit = () -> confirmForfeit(this::waitingForTurn);
+        show(new String[]{"Forfeit"}, index -> forfeit.run(), forfeit);
+    }
     private void moves() {
         String[] moves = new String[5];
         for (int i = 0; i < 4; i++) moves[i] = offered.attacks[i] == null ? "-" : offered.attacks[i];
-        moves[4] = "Forfeit";
+        moves[4] = "Back";
         status = "Choose a move.";
         show(moves, index -> {
-            if (index == 4) { end(true); return; }
+            if (index == 4) { commands(); return; }
             if (offered.attacks[index] == null || !game.battle.attacks.containsKey(offered.attacks[index].toLowerCase(Locale.ROOT))) return;
             myMove = index;
-            Packet packet = packet("move"); packet.move = index; send(packet);
-            status = "Waiting for opponent"; show(new String[]{"Forfeit"}, i -> end(true));
+            Packet packet = packet("move"); packet.move = index;
+            if (!send(packet)) { finishBattle("Could not send the move. Match ended."); return; }
+            waitingForTurn();
             if (leader) resolve();
-        });
+        }, this::commands);
     }
     private void resolve() {
         if (myMove < 0 || theirMove < 0 || turnPending) return;
@@ -263,15 +290,20 @@ final class LanInteractions {
     private void nextTurn(String text) {
         turn++; myMove = theirMove = -1; status=LanBattleState.shortText(text,120);
         turnPending=true; revealUntil=System.nanoTime()+1_300_000_000L;
-        show(new String[]{"Continue"}, i -> finishTurn());
+        show(new String[]{"Continue"}, i -> finishTurn(), this::finishTurn);
     }
     private void finishTurn() {
         turnPending=false;
         if (offered==null || opponent==null) return;
         if (offered.currentStats.get("hp") <= 0 || opponent.currentStats.get("hp") <= 0) {
-            status = offered.currentStats.get("hp") > 0 ? "You won!" : "You lost!";
-            show(new String[]{"Close"}, i -> end(false));
-        } else moves();
+            finishBattle(offered.currentStats.get("hp") > 0 ? "You won!" : "You lost!");
+        } else commands();
+    }
+    private void finishBattle(String outcome) {
+        turnPending = false;
+        battleFinished = true;
+        status = outcome;
+        show(new String[]{"Close"}, i -> end(false), () -> end(false));
     }
     private Packet packet(String type) {
         Packet packet = new Packet(); packet.token = token; packet.type = type; packet.kind = kind; packet.turn = turn; packet.identity = coop.identity(); packet.name = game.player.name; return packet;
@@ -279,10 +311,11 @@ final class LanInteractions {
     private boolean send(String type) { return send(packet(type)); }
     private boolean send(Packet packet) { return coop.session().message(peer, Json.gson.toJson(packet)); }
     private interface Select { void select(int index); }
-    private void show(String[] choices, Select select) {
+    private void show(String[] choices, Select select) { show(choices, select, () -> end(true)); }
+    private void show(String[] choices, Select select, Runnable back) {
         if (dialog != null) game.actionStack.remove(dialog);
         game.playerCanMove = false; activity = System.nanoTime();
-        dialog = new Dialog(choices, select); game.insertAction(dialog);
+        dialog = new Dialog(choices, select, back); game.insertAction(dialog);
     }
     private void end(boolean notify) {
         // Once both confirmations have been sent, retain the recovery journal until
@@ -291,13 +324,13 @@ final class LanInteractions {
         if (prepared && !confirmed) { coop.discardTrade(); prepared = false; }
         if (dialog != null) game.actionStack.remove(dialog);
         dialog = null; peer = token = kind = null; offered = opponent = mine = null;
-        turnPending=false; battleScreen.reset();
+        turnPending = battleFinished = false; battleScreen.reset();
         accepted = confirmed = remoteConfirmed = committed = false; prepared = false; remoteIdentity = remoteName = null;
         turn = 0; myMove = theirMove = -1; game.playerCanMove = true;
     }
     private final class Dialog extends Menu {
-        final String[] choices; final Select select; int cursor, frames;
-        Dialog(String[] choices, Select select) { this.choices = choices; this.select = select; }
+        final String[] choices; final Select select; final Runnable back; int cursor, frames;
+        Dialog(String[] choices, Select select, Runnable back) { this.choices = choices; this.select = select; this.back = back; }
         @Override public String getCamera() { return "gui"; }
         @Override public Layer getLayer() { return Layer.gui_140; }
         private final GameMenuPanel panel = new GameMenuPanel();
@@ -321,7 +354,7 @@ final class LanInteractions {
                 if (InputProcessor.rightJustPressed && cursor==4) cursor=0;
             }
             int click=battle?battleScreen.clicked(choices.length):panel.clicked();
-            if ((InputProcessor.bJustPressed || com.badlogic.gdx.Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.ESCAPE)) && !locked) end(true);
+            if ((InputProcessor.bJustPressed || com.badlogic.gdx.Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.ESCAPE)) && !locked) back.run();
             else if(click>=0) { cursor=click; select.select(cursor); }
             else if (InputProcessor.menuConfirmJustPressed()) select.select(cursor);
         }

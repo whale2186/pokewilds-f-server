@@ -76,7 +76,13 @@ public class TextureCache {
                @Override
                public void run() {
                   try {
-                     TextureCache.textMap.put(file, new Texture(file));
+                     FileHandle target = file;
+                     if (!target.exists() && Gdx.files.internal(file.path()).exists()) {
+                        target = Gdx.files.internal(file.path());
+                     } else if (!target.exists() && Gdx.files.local(file.path()).exists()) {
+                        target = Gdx.files.local(file.path());
+                     }
+                     TextureCache.textMap.put(file, new Texture(target));
                   } catch (Exception e) {
                      e.printStackTrace();
                   }
@@ -100,6 +106,12 @@ public class TextureCache {
             try {
                if (moddedFile.exists()) {
                   textMap.put(file, new Texture(moddedFile));
+               } else if (file.exists()) {
+                  textMap.put(file, new Texture(file));
+               } else if (Gdx.files.internal(file.path()).exists()) {
+                  textMap.put(file, new Texture(Gdx.files.internal(file.path())));
+               } else if (Gdx.files.local(file.path()).exists()) {
+                  textMap.put(file, new Texture(Gdx.files.local(file.path())));
                } else {
                   textMap.put(file, new Texture(file));
                }

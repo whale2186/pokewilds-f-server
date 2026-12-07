@@ -8,7 +8,7 @@ import java.util.*;
 public final class DedicatedMechanicsTest {
     public static void main(String[] args) throws Exception {
         if (!DedicatedSpecies.get("araichu").types.equals("ELECTRIC PSYCHIC")) throw new AssertionError("Uncommented species types not parsed");
-        DedicatedServer.Snapshot state = DedicatedWorld.generate("mechanics", 1234);
+        DedicatedServer.Snapshot state = DedicatedWorld.generate("mechanics", 1234, WorldSize.S);
         verifyFollowerVisuals();
         DedicatedWorld.addBuildingRoutes(state.world);
         final LanSession[] authority = new LanSession[1];
@@ -51,15 +51,25 @@ public final class DedicatedMechanicsTest {
             }
             if (!moved) throw new AssertionError("Roaming stalled");
             if (Json.gson.fromJson(host.resources().get(abandonedKey).json, LanCoop.CreatureInfo.class).encounterOwner != null) throw new AssertionError("Disconnected battle remained reserved");
+            String terrainKey = tileKey(creature);
+            LanSession.Value terrain = host.resource(terrainKey);
+            // Use a known editable tile so the randomly selected species' habitat
+            // doesn't turn this fixture into a test of a generated special tile.
+            Network.TileData editable = new Network.TileData();
+            editable.pos = creature.data.position.cpy();
+            editable.interiorIndex = -1;
+            editable.tileName = "green1";
+            editable.tileNameUpper = "";
+            editable.items = new HashMap<>();
+            editable.items.put("stone", 1);
+            update(host, terrainKey, terrain.revision, Json.gson.toJson(editable));
             try (LanSession client = LanSession.join("127.0.0.1", host.port(), "player")) {
-                client.pose(new LanSession.Pose(client.id(), "player", "gold", "down", state.world.mapId, creature.layer, creature.data.position.x, creature.data.position.y, false));
-                Thread.sleep(100);
+                placePlayer(client, state.world.mapId, creature);
                 String trade="trade:"+UUID.randomUUID();
                 update(client,trade,0L,client.id());
                 LanCoop.ReceiptStore saved=com.pkmngen.game.util.Save.readData(tradeDirectory.resolve("coop-receipts").toString(),LanCoop.ReceiptStore.class);
                 if(!client.id().equals(saved.values.get(trade))) throw new AssertionError("Headless trade decision not durable");
-                String terrainKey = tileKey(creature);
-                LanSession.Value terrain = client.resources().get(terrainKey);
+                terrain = client.resource(terrainKey);
                 Network.TileData chopped = Json.gson.fromJson(terrain.json, Network.TileData.class);
                 chopped.tileNameUpper = ""; chopped.items = new HashMap<>();
                 update(client, terrainKey, terrain.revision, Json.gson.toJson(chopped));
@@ -73,8 +83,7 @@ public final class DedicatedMechanicsTest {
                 creature.encounterOwner = client.id();
                 update(client, key, client.resources().get(key).revision, Json.gson.toJson(creature));
                 try (LanSession other = LanSession.join("127.0.0.1", host.port(), "other")) {
-                    other.pose(new LanSession.Pose(other.id(), "other", "gold", "down", state.world.mapId, creature.layer, creature.data.position.x, creature.data.position.y, false));
-                    Thread.sleep(100);
+                    placePlayer(other, state.world.mapId, creature);
                     String tx = UUID.randomUUID().toString();
                     other.transact(tx, Collections.singletonMap(key, other.resources().get(key).revision), Collections.singletonMap(key, (String)null));
                     long deadline = System.nanoTime() + 5_000_000_000L;
@@ -116,6 +125,19 @@ public final class DedicatedMechanicsTest {
         game.player.currSprite = new com.badlogic.gdx.graphics.g2d.Sprite(game.player.altMovingSprites.get("down"));
         game.player.currSprite.flip(true, false);
         if (LanVisual.read(LanVisual.capture(game), null, remote) == null) throw new AssertionError("Flipped interaction frame lost");
+    }
+    private static void placePlayer(LanSession client, String map, LanCoop.CreatureInfo creature) throws Exception {
+        LanSession.Pose before = client.peers().get(client.id());
+        client.pose(new LanSession.Pose(client.id(), before.name, "gold", "down", map, creature.layer,
+                creature.data.position.x, creature.data.position.y, false));
+        long deadline = System.nanoTime() + 5_000_000_000L;
+        while (System.nanoTime() < deadline) {
+            LanSession.Pose echo = client.peers().get(client.id());
+            if (echo != null && echo != before && echo.layer == creature.layer && map.equals(echo.mapId)
+                    && echo.x == creature.data.position.x && echo.y == creature.data.position.y) return;
+            Thread.sleep(10);
+        }
+        throw new AssertionError("Timed out waiting for authoritative pose");
     }
     private static String tileKey(LanCoop.CreatureInfo info) { return "tile:" + info.layer + ":" + (int)info.data.position.x + ":" + (int)info.data.position.y; }
     private static void update(LanSession session, String key, long revision, String json) throws Exception {

@@ -73,7 +73,8 @@ static int launch(int argc,wchar_t **argv) {
     argument(L"-cp"); argument(classpath);
 #ifdef SERVER
     argument(L"com.pkmngen.game.DedicatedServer");
-    argument(argc>1?argv[1]:L"shared"); argument(argc>2?argv[2]:L"54555");
+    if(argc==1 || (argv[1][0]==L'-' && argv[1][1]==L'-')) argument(L"shared");
+    for(int i=1;i<argc;i++) argument(argv[i]);
 #else
     argument(L"com.pkmngen.game.desktop.DesktopLauncher");
     for(int i=1;i<argc;i++) argument(argv[i]);

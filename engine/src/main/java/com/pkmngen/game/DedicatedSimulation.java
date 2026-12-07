@@ -8,37 +8,52 @@ import java.util.*;
 final class DedicatedSimulation {
     private final LanCoop.WorldInfo world;
     private final Random random;
+    private final Set<String> pendingUpdates = new HashSet<>();
     DedicatedSimulation(LanCoop.WorldInfo world, Random random) { this.world = world; this.random = random; }
 
     private int wanderFrames;
     void tick(LanSession session) { tick(session,60,false); }
     void tick(LanSession session,int frames,boolean aggressionOnly) {
         wanderFrames += frames;
+        int upkeepFrames = !aggressionOnly ? wanderFrames / 60 * 60 : 0;
         boolean wander = wanderFrames >= 60;
         if (wander) wanderFrames %= 60;
         Map<String, LanSession.Value> values = session.resources();
         Collection<LanSession.Pose> peers = session.peers().values();
-        Set<String> occupied = new HashSet<>();
-        Updates updates = new Updates(session);
+        Set<String> occupied = new HashSet<>(), players = new HashSet<>();
+        Map<String, List<LanCoop.CreatureInfo>> byTile = new HashMap<>();
+        Map<String, LanCoop.CreatureInfo> creatures = new LinkedHashMap<>();
+        if (upkeepFrames > 0) for (LanSession.Pose peer : peers) {
+            if (!peer.id.equals(session.id()) && world.mapId.equals(peer.mapId))
+                players.add(tileKey(peer.layer, (float)Math.floor(peer.x / 16) * 16, (float)Math.floor(peer.y / 16) * 16));
+        }
+        Updates updates = new Updates(session, aggressionOnly);
+        updates.collectResults();
         for (Map.Entry<String, LanSession.Value> entry : values.entrySet()) if (entry.getKey().startsWith("pokemon:") && entry.getValue().json != null) {
             LanCoop.CreatureInfo info = Json.gson.fromJson(entry.getValue().json, LanCoop.CreatureInfo.class);
-            occupied.add(tileKey(info.layer, info.data.position.x, info.data.position.y));
+            if (info == null || info.data == null || info.data.position == null) continue;
+            creatures.put(entry.getKey(), info);
+            String key = tileKey(info.layer, info.data.position.x, info.data.position.y);
+            occupied.add(key);
+            if (upkeepFrames > 0) {
+                String cell = tileKey(info.layer, (float)Math.floor(info.data.position.x / 16) * 16,
+                        (float)Math.floor(info.data.position.y / 16) * 16);
+                byTile.computeIfAbsent(cell, unused -> new ArrayList<>()).add(info);
+            }
         }
-        for (Map.Entry<String, LanSession.Value> entry : values.entrySet()) {
-            if (!entry.getKey().startsWith("pokemon:") || entry.getValue().json == null) continue;
-            LanCoop.CreatureInfo info = Json.gson.fromJson(entry.getValue().json, LanCoop.CreatureInfo.class);
-            if (info == null || info.data == null || info.data.hp <= 0) continue;
+        DedicatedBreeding breeding = upkeepFrames > 0 ? new DedicatedBreeding(byTile) : null;
+        for (Map.Entry<String, LanCoop.CreatureInfo> creature : creatures.entrySet()) {
+            String id = creature.getKey();
+            LanSession.Value entry = values.get(id);
+            LanCoop.CreatureInfo info = creature.getValue();
+            if (info.data.hp <= 0) continue;
             if (info.encounterOwner != null) {
                 if (session.peers().containsKey(info.encounterOwner)) continue;
                 info.encounterOwner = null;
-                updates.add(entry.getKey(), entry.getValue().revision, Json.gson.toJson(info));
+                updates.add(id, entry.revision, Json.gson.toJson(info));
                 continue;
             }
-            // Idle roaming pauses near players; hostile pursuit below continues until an encounter is reserved.
-            boolean nearby = false;
-            for (LanSession.Pose peer : peers) if (!peer.id.equals(session.id()) && world.mapId.equals(peer.mapId)
-                    && peer.layer == info.layer && Math.abs(peer.x - info.data.position.x) <= 80 && Math.abs(peer.y - info.data.position.y) <= 80) nearby = true;
-            if ("egg".equals(info.data.name) || info.data.hp <= 0) continue;
+            if ("egg".equals(info.data.name)) continue;
             DedicatedSpecies species;
             try { species = DedicatedSpecies.get(info.data.name); }
             catch (IllegalArgumentException | IllegalStateException unknown) { continue; } // Modded creatures remain client-interactable.
@@ -54,21 +69,37 @@ final class DedicatedSimulation {
             }
             boolean owned = info.data.lanOwnerId != null || info.data.previousOwnerName != null;
             if (!owned && "drapion".equals(info.data.name)) info.data.aggroPlayer = true;
+            LanCoop.CreatureInfo egg = null;
+            if (breeding != null && !info.data.aggroPlayer && habitatRate(values, info, species) > 0
+                    && (!species.types.contains("DARK") || isNight(values))) {
+                egg = breeding.tick(info, species, upkeepFrames, values, occupied, players, random);
+            }
             if (!owned && info.data.aggroPlayer) {
                 LanSession.Pose target = target(session,peers,info);
                 info.pursuitTarget = target == null ? null : target.id;
                 if (target != null) chase(values,occupied,info,species,target);
             } else {
                 info.provokedBy = info.pursuitTarget = null;
-                if (!aggressionOnly && !nearby && !owned && wander && random.nextInt(3) == 0) {
+                if (!aggressionOnly && !owned && wander && random.nextInt(3) == 0) {
                     int direction = random.nextInt(4);
                     step(values,occupied,info,species,direction);
                 }
             }
             String json = Json.gson.toJson(info);
-            if (!json.equals(entry.getValue().json)) updates.add(entry.getKey(), entry.getValue().revision, json);
+            if (egg != null) {
+                // Timer reset and egg creation must settle in the same revision batch.
+                updates.flush();
+                updates.add(id, entry.revision, json);
+                updates.add("pokemon:" + UUID.randomUUID(), 0, Json.gson.toJson(egg));
+                updates.flush();
+            } else if (!json.equals(entry.json)) updates.add(id, entry.revision, json);
         }
         updates.flush();
+    }
+    private boolean isNight(Map<String, LanSession.Value> values) {
+        LanSession.Value value = values.get("clock");
+        return "night".equals(value == null || value.json == null ? world.timeOfDay
+                : Json.gson.fromJson(value.json, LanCoop.ClockInfo.class).timeOfDay);
     }
     private LanSession.Pose target(LanSession session,Collection<LanSession.Pose> peers,LanCoop.CreatureInfo info) {
         if (info.provokedBy != null) {
@@ -121,12 +152,21 @@ final class DedicatedSimulation {
     }
 
     /** Bound both batch size and encoded payload, avoiding a packet per creature each tick. */
-    private static final class Updates {
+    private final class Updates {
         final LanSession session;
+        final boolean sharedWithGame;
         final Map<String,Long> expected = new LinkedHashMap<>();
         final Map<String,String> proposed = new LinkedHashMap<>();
         int bytes;
-        Updates(LanSession session) { this.session = session; }
+        Updates(LanSession session, boolean sharedWithGame) {
+            this.session = session;
+            this.sharedWithGame = sharedWithGame;
+        }
+        void collectResults() {
+            // The graphical host consumes its own player edit results on the render thread.
+            if (sharedWithGame) pendingUpdates.removeIf(id -> session.takeTransactionResult(id) != null);
+            else session.drainTransactions();
+        }
         void add(String key, long revision, String json) {
             int size = json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length * 2 + key.length() * 2 + 256;
             if (expected.size() >= 32 || bytes + size > 200 * 1024) flush();
@@ -134,8 +174,9 @@ final class DedicatedSimulation {
         }
         void flush() {
             if (expected.isEmpty()) return;
-            session.drainTransactions();
-            session.transact(UUID.randomUUID().toString(), expected, proposed);
+            collectResults();
+            String id = UUID.randomUUID().toString();
+            if (session.transact(id, expected, proposed) && sharedWithGame) pendingUpdates.add(id);
             expected.clear(); proposed.clear(); bytes = 0;
         }
     }
@@ -151,8 +192,8 @@ final class DedicatedSimulation {
         }
         return missing.isEmpty() ? roofs >= 3 && fences >= 2 ? 120 : 60 : 0;
     }
-    private static String tileKey(int layer, float x, float y) { return "tile:" + layer + ":" + (int)x + ":" + (int)y; }
-    private static Network.TileData tile(Map<String, LanSession.Value> values, String key) {
+    static String tileKey(int layer, float x, float y) { return "tile:" + layer + ":" + (int)x + ":" + (int)y; }
+    static Network.TileData tile(Map<String,LanSession.Value> values, String key) {
         LanSession.Value value = values.get(key);
         return value == null || value.json == null ? null : Json.gson.fromJson(value.json, Network.TileData.class);
     }

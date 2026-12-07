@@ -1,8 +1,10 @@
 package com.pkmngen.game;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.Input.Keys;
+import com.badlogic.gdx.Application.ApplicationType;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
@@ -24,10 +26,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import javax.swing.JFrame;
-import javax.swing.JOptionPane;
+import com.pkmngen.game.util.Dialogs;
 
 class DrawSetupMenu extends Action {
+   public static boolean isTyping = false;
    public static boolean drawChoosePokemonText = true;
    public static int avatarAnimCounter = 24;
    public static int currIndex = 0;
@@ -153,22 +155,26 @@ class DrawSetupMenu extends Action {
       FileHandle directory = Gdx.files.local("");
       FileHandle[] files = directory.list();
 
-      for (FileHandle file : files) {
-         String filename = file.name();
-         if (filename.endsWith(".sav")) {
-            this.fileNames.add(filename);
+      if (files != null) {
+         for (FileHandle file : files) {
+            String filename = file.name();
+            if (filename.endsWith(".sav")) {
+               this.fileNames.add(filename);
+            }
          }
       }
 
       directory = Gdx.files.local("mods/player/");
       files = directory.list();
 
-      for (FileHandle file : files) {
-         if (file.isDirectory()) {
-            String filename = file.name();
-            if (!this.playerTypes.contains(filename)) {
-               this.playerTypes.add(filename);
-               System.out.println("Found mods for: " + filename);
+      if (files != null) {
+         for (FileHandle file : files) {
+            if (file.isDirectory()) {
+               String filename = file.name();
+               if (!this.playerTypes.contains(filename)) {
+                  this.playerTypes.add(filename);
+                  System.out.println("Found mods for: " + filename);
+               }
             }
          }
       }
@@ -206,6 +212,40 @@ class DrawSetupMenu extends Action {
       bindInput();
    }
 
+   private void promptNameInput() {
+      if (Gdx.app == null || Gdx.app.getType() != ApplicationType.Android) return;
+      StringBuilder sb = new StringBuilder();
+      for (char c : this.name) sb.append(c);
+      Gdx.input.getTextInput(new Input.TextInputListener() {
+         @Override
+         public void input(String text) {
+            DrawSetupMenu.this.name.clear();
+            for (char c : text.toCharArray()) {
+               DrawSetupMenu.this.updateField(c, DrawSetupMenu.this.name);
+            }
+         }
+         @Override
+         public void canceled() {}
+      }, "Player Name", sb.toString(), "Enter player name");
+   }
+
+   private void promptMapNameInput() {
+      if (Gdx.app == null || Gdx.app.getType() != ApplicationType.Android) return;
+      StringBuilder sb = new StringBuilder();
+      for (char c : this.mapName) sb.append(c);
+      Gdx.input.getTextInput(new Input.TextInputListener() {
+         @Override
+         public void input(String text) {
+            DrawSetupMenu.this.mapName.clear();
+            for (char c : text.toCharArray()) {
+               DrawSetupMenu.this.updateField(c, DrawSetupMenu.this.mapName);
+            }
+         }
+         @Override
+         public void canceled() {}
+      }, "Save File Name", sb.toString(), "Enter save name");
+   }
+
    void bindInput() {
       Gdx.input.setInputProcessor(new InputAdapter() {
          @Override
@@ -219,10 +259,31 @@ class DrawSetupMenu extends Action {
                   return false;
             }
          }
+
+         @Override
+         public boolean keyDown(int keycode) {
+            if (keycode == Keys.BACKSPACE || keycode == Keys.DEL) {
+               if (DrawSetupMenu.this.fieldSelected == TextFieldSelected.NAME && !DrawSetupMenu.this.name.isEmpty()) {
+                  DrawSetupMenu.this.name.remove(DrawSetupMenu.this.name.size() - 1);
+                  return true;
+               } else if (DrawSetupMenu.this.fieldSelected == TextFieldSelected.MAP_NAME && !DrawSetupMenu.this.mapName.isEmpty()) {
+                  DrawSetupMenu.this.mapName.remove(DrawSetupMenu.this.mapName.size() - 1);
+                  return true;
+               }
+            } else if (keycode == Keys.ENTER) {
+               if (Gdx.app != null && Gdx.app.getType() == ApplicationType.Android) {
+                  Gdx.input.setOnscreenKeyboardVisible(false);
+               }
+            }
+            return false;
+         }
       });
    }
 
    private void openServers(Game game) {
+      if (Gdx.app != null && Gdx.app.getType() == ApplicationType.Android) {
+         Gdx.input.setOnscreenKeyboardVisible(false);
+      }
       StringBuilder enteredName = new StringBuilder();
       for (Character character : this.name) enteredName.append(character);
       this.fieldSelected = TextFieldSelected.NONE;
@@ -242,6 +303,57 @@ class DrawSetupMenu extends Action {
       for (char c : this.name) profileName.append(c);
       game.rememberPlayerProfile(profileName.toString());
       if (game.player.currFieldMove.isEmpty()) game.player.currSprite = game.player.standingSprites.get(game.player.dirFacing);
+      isTyping = (this.fieldSelected != DrawSetupMenu.TextFieldSelected.NONE);
+
+      if (Gdx.input.justTouched()) {
+         float touchX, touchY;
+         if (game.currScreen.x >= game.currScreen.y) {
+            float s = 144.0F / game.currScreen.y;
+            int mw = Math.round(144.0F * game.currScreen.x / game.currScreen.y);
+            int ox = (mw - 160) / 2;
+            touchX = Gdx.input.getX() * s - ox;
+            touchY = (game.currScreen.y - Gdx.input.getY()) * s;
+         } else {
+            float sx = 160.0F / game.currScreen.x;
+            int mh = Math.round(160.0F * game.currScreen.y / game.currScreen.x);
+            int oy = (mh - 144) / 2;
+            touchX = Gdx.input.getX() * sx;
+            touchY = (game.currScreen.y - Gdx.input.getY()) * sx - oy;
+         }
+         if (touchX >= 0.0F && touchX <= 160.0F && touchY >= 0.0F && touchY <= 144.0F) {
+            int tappedRow = Math.round((136.0F - touchY) / 16.0F);
+            int maxRows = (this.localHostJoinIndex == 2) ? 4 : (this.newLoadIndex == 1 ? 3 : 6);
+            if (tappedRow >= 0 && tappedRow <= maxRows) {
+               if (tappedRow == 0) {
+                  if (touchX < 50.0F) this.localHostJoinIndex = 0;
+                  else if (touchX < 100.0F) this.localHostJoinIndex = 1;
+                  else this.localHostJoinIndex = 2;
+               } else if (currIndex == tappedRow) {
+                  if (tappedRow == maxRows) {
+                     InputProcessor.aJustPressed = true;
+                  } else if (tappedRow == 4) {
+                     promptNameInput();
+                  } else if (tappedRow == 2 && this.newLoadIndex == 0) {
+                     promptMapNameInput();
+                  } else if (touchX < 80.0F) {
+                     InputProcessor.leftJustPressed = true;
+                  } else {
+                     InputProcessor.rightJustPressed = true;
+                  }
+               } else {
+                  currIndex = tappedRow;
+                  if (tappedRow == 4 && Gdx.app != null && Gdx.app.getType() == ApplicationType.Android) {
+                     promptNameInput();
+                  } else if (tappedRow == 2 && this.newLoadIndex == 0 && Gdx.app != null && Gdx.app.getType() == ApplicationType.Android) {
+                     promptMapNameInput();
+                  }
+               }
+               currIndex = tappedRow;
+               avatarAnimCounter = 24;
+            }
+         }
+      }
+
       if (currIndex == 0) {
          if (InputProcessor.leftJustPressed && this.localHostJoinIndex > 0) this.localHostJoinIndex--;
          if (InputProcessor.rightJustPressed && this.localHostJoinIndex < 2) this.localHostJoinIndex++;
@@ -249,6 +361,14 @@ class DrawSetupMenu extends Action {
             openServers(game);
             return;
          }
+      } else if (currIndex == 4 && InputProcessor.menuConfirmJustPressed()) {
+         promptNameInput();
+         InputProcessor.aJustPressed = false;
+         InputProcessor.startJustPressed = false;
+      } else if (currIndex == 2 && this.newLoadIndex == 0 && InputProcessor.menuConfirmJustPressed()) {
+         promptMapNameInput();
+         InputProcessor.aJustPressed = false;
+         InputProcessor.startJustPressed = false;
       }
       this.newPos = this.arrowCoords.get(currIndex);
       this.fieldSelected = DrawSetupMenu.TextFieldSelected.NONE;
@@ -275,11 +395,7 @@ class DrawSetupMenu extends Action {
                this.newLoadIndex = 0;
             }
 
-            if (this.localHostJoinIndex == 1 && this.newLoadIndex == 0) {
-               this.offset3 = -2;
-            } else {
-               this.offset3 = this.localHostJoinIndex == 2 ? -1 : 0;
-            }
+            this.offset3 = this.localHostJoinIndex == 2 ? -1 : 0;
 
             if (j == currIndex) {
                this.newPos = this.newPos.cpy().add(offsetX, 0.0F);
@@ -575,6 +691,9 @@ class DrawSetupMenu extends Action {
                   return;
                }
                Gdx.input.setInputProcessor(null);
+               if (Gdx.app != null && Gdx.app.getType() == ApplicationType.Android) {
+                  Gdx.input.setOnscreenKeyboardVisible(false);
+               }
                String mapName = "";
                if (this.newLoadIndex == 0) {
                   for (int i = 0; i < this.mapName.size(); i++) {
@@ -591,7 +710,7 @@ class DrawSetupMenu extends Action {
                if (!game.debugInputEnabled
                   && this.newLoadIndex == 0
                   && this.fileNames.contains(mapName + ".sav")
-                  && JOptionPane.showConfirmDialog(null, "A save file with the same name already exists - overwrite?", "WARNING", 0) == 1) {
+                  && !Dialogs.showConfirm("WARNING", "A save file with the same name already exists - overwrite?")) {
                   return;
                }
 
@@ -601,24 +720,28 @@ class DrawSetupMenu extends Action {
                   new CallMethod(game.currMusic, "stop", new Object[0], new CallMethod(game.currMusic, "dispose", new Object[0], null))
                );
                game.insertAction(fadeMusic);
-               if (this.localHostJoinIndex != 2) {
-                  Action hostAction = null;
-                  if (this.localHostJoinIndex == 1) {
-                     try {
-                        game.initServer();
-                     } catch (IOException e) {
-                        e.printStackTrace();
+               if (this.localHostJoinIndex == 1) {
+                  int size = 0;
+                  if (this.newLoadIndex == 0) {
+                     if (this.sizeIndex == 0) {
+                        this.sizeIndex = 1;
                      }
-
-                     game.insertAction(new ServerBroadcast(game));
-                     game.debugInputEnabled = true;
-                     hostAction = new DisplayText(game, "Welcome to host mode!           WASD moves camera     Q and E zooms", null, null, null);
-                  } else {
-                     game.server = new Server();
-                     Network.register(game.server);
+                     size = WorldSize.fromMenu(this.sizeIndex);
                   }
+                  String name = "";
+                  for (int i = 0; i < this.name.size(); i++) {
+                     name = name + this.name.get(i).toString();
+                  }
+                  name = name.trim().isEmpty() ? "player" : name.trim();
+                  game.player.name = name;
+                  game.hostCoop(mapName, this.newLoadIndex == 0, size, name);
+                  return;
+               }
 
-                  final Action hostActionFinal = hostAction;
+               if (this.localHostJoinIndex != 2) {
+                  game.server = new Server();
+                  Network.register(game.server);
+
                   final Action drawControls = new DrawControls();
                   game.map = new PkmnMap(mapName);
                   if (this.newLoadIndex != 0) {
@@ -631,10 +754,9 @@ class DrawSetupMenu extends Action {
                         InputProcessor.aJustPressed = false;
                      } catch (Exception e) {
                         e.printStackTrace();
-                        JFrame frame = new JFrame("Error");
                         StringWriter traceback = new StringWriter();
                         StackTraces.writeStackTrace(e, new PrintWriter(traceback));
-                        JOptionPane.showMessageDialog(frame, "There was an error loading this file:\n\n" + traceback.toString());
+                        Dialogs.showMessage("Error", "There was an error loading this file:\n\n" + traceback.toString());
                         System.exit(0);
                      }
 
@@ -654,14 +776,7 @@ class DrawSetupMenu extends Action {
                         }
                      }
 
-                     int something = 100;
-                     if (this.sizeIndex > 4) {
-                        something = 80;
-                     } else if (this.sizeIndex > 3) {
-                        something = 90;
-                     }
-
-                     final int size = 100 * something * (this.sizeIndex + 2);
+                     final int size = WorldSize.fromMenu(this.sizeIndex);
                      Thread thread = new Thread(
                         new Runnable() {
                            @Override
@@ -683,7 +798,7 @@ class DrawSetupMenu extends Action {
                                        enterBuilding.slow = 8;
                                        Game.staticGame.insertAction(enterBuilding);
                                        Game.staticGame
-                                          .insertAction(new DisplayText.Clear(Game.staticGame, new SetField(drawControls, "remove", true, hostActionFinal)));
+                                          .insertAction(new DisplayText.Clear(Game.staticGame, new SetField(drawControls, "remove", true, null)));
                                        int width = (int)(Game.staticGame.map.topRight.x - Game.staticGame.map.bottomLeft.x) / 8;
                                        int height = (int)(Game.staticGame.map.topRight.y - Game.staticGame.map.bottomLeft.y) / 8;
                                        Game.staticGame.map.minimap = new Pixmap(width, height, Format.RGBA8888);
@@ -771,10 +886,6 @@ class DrawSetupMenu extends Action {
          max = 4;
       }
 
-      if (this.localHostJoinIndex == 1) {
-         max = 4;
-      }
-
       if (this.newLoadIndex == 1) {
          max = 3;
       }
@@ -801,6 +912,7 @@ class DrawSetupMenu extends Action {
          this.arrow.setPosition(this.newPos.x, this.newPos.y);
          this.arrow.draw(game.uiBatch);
       }
+      isTyping = (this.fieldSelected != DrawSetupMenu.TextFieldSelected.NONE);
    }
 
    private enum TextFieldSelected {

@@ -25,6 +25,10 @@ class InputProcessor extends Action {
    public static boolean lJustPressed = false;
    public static boolean rPressed = false;
    public static boolean rJustPressed = false;
+   public static boolean f1Pressed = false;
+   public static boolean f1JustPressed = false;
+   public static boolean tPressed = false;
+   public static boolean tJustPressed = false;
    Vector2 touchLoc = new Vector2();
    public static int keyboardA = Keys.Z;
    public static int keyboardB = 52;
@@ -58,7 +62,30 @@ class InputProcessor extends Action {
       return aJustPressed || startJustPressed
          || Gdx.input.isKeyJustPressed(keyboardA)
          || Gdx.input.isKeyJustPressed(Keys.ENTER)
-         || Gdx.input.isKeyJustPressed(Keys.Z);
+         || Gdx.input.isKeyJustPressed(Keys.SPACE)
+         || Gdx.input.isKeyJustPressed(Keys.DPAD_CENTER)
+         || Gdx.input.isKeyJustPressed(Keys.BUTTON_A)
+         || (!DrawSetupMenu.isTyping && (Gdx.input.isKeyJustPressed(Keys.Z) || Gdx.input.isKeyJustPressed(Keys.J)));
+   }
+
+   public static void configureGamepad(com.badlogic.gdx.controllers.Controller controller) {
+      if (controller == null) return;
+      Game.gamepad = controller;
+      try {
+         com.badlogic.gdx.controllers.ControllerMapping mapping = controller.getMapping();
+         if (mapping != null) {
+            if (gamepadA1 == 0 && gamepadA2 == 0) {
+               gamepadA1 = mapping.buttonA;
+               gamepadA2 = mapping.buttonX;
+            }
+            if (gamepadB1 == 0 && gamepadB2 == 0) {
+               gamepadB1 = mapping.buttonB;
+               gamepadB2 = mapping.buttonY;
+            }
+         }
+      } catch (Exception e) {
+         e.printStackTrace();
+      }
    }
 
    InputProcessor() {
@@ -66,15 +93,57 @@ class InputProcessor extends Action {
    }
 
    static void clearControls() {
-      upPressed = downPressed = leftPressed = rightPressed = aPressed = bPressed = startPressed = lPressed = rPressed = false;
-      upJustPressed = downJustPressed = leftJustPressed = rightJustPressed = aJustPressed = bJustPressed = startJustPressed = lJustPressed = rJustPressed = false;
+      upPressed = downPressed = leftPressed = rightPressed = aPressed = bPressed = startPressed = lPressed = rPressed = f1Pressed = tPressed = false;
+      upJustPressed = downJustPressed = leftJustPressed = rightJustPressed = aJustPressed = bJustPressed = startJustPressed = lJustPressed = rJustPressed = f1JustPressed = tJustPressed = false;
+   }
+
+   private static boolean isTouchInside(Game game, com.badlogic.gdx.graphics.g2d.Sprite sprite) {
+      if (!DrawMobileControls.visible || sprite == null) return false;
+      com.badlogic.gdx.math.Rectangle rect = sprite.getBoundingRectangle();
+      float pad = 10.0F;
+      float rx = rect.x - pad;
+      float ry = rect.y - pad;
+      float rw = rect.width + pad * 2.0F;
+      float rh = rect.height + pad * 2.0F;
+
+      for (int i = 0; i < 5; i++) {
+         if (Gdx.input.isTouched(i)) {
+            float rawX = Gdx.input.getX(i);
+            float rawY = game.currScreen.y - Gdx.input.getY(i);
+            if (sprite != DrawMobileControls.f1Sprite && sprite != DrawMobileControls.chatSprite) {
+               if (game.coop != null && game.coop.hud.isTouchInsideHud(rawX, rawY)) continue;
+               if (game.coop == null && game.localHud != null && game.localHud.isTouchInsideHud(rawX, rawY)) continue;
+            }
+
+            float tx, ty;
+            if (game.currScreen.x >= game.currScreen.y) {
+               float scale = 144.0F / game.currScreen.y;
+               int menuWidth = Math.round(144.0F * game.currScreen.x / game.currScreen.y);
+               int offsetX = (menuWidth - 160) / 2;
+               tx = Gdx.input.getX(i) * scale - offsetX;
+               ty = (game.currScreen.y - Gdx.input.getY(i)) * scale;
+            } else {
+               float scaleX = 160.0F / game.currScreen.x;
+               int menuHeight = Math.round(160.0F * game.currScreen.y / game.currScreen.x);
+               int offsetY = (menuHeight - 144) / 2;
+               tx = Gdx.input.getX(i) * scaleX;
+               ty = (game.currScreen.y - Gdx.input.getY(i)) * scaleX - offsetY;
+            }
+            if (tx >= rx && tx <= rx + rw && ty >= ry && ty <= ry + rh) {
+               return true;
+            }
+         }
+      }
+      return false;
    }
 
    @Override
    public void step(Game game) {
       if (game.coop != null && (game.coop.hud.blocksInput() || game.coop.spectator.blocksInput() || game.coop.privateEditPending())) { clearControls(); return; }
+      if (game.coop == null && game.localHud != null && game.localHud.blocksInput()) { clearControls(); return; }
       if (acceptInput) {
-         if (Gdx.input.isTouched()) {
+         if (Gdx.input.isTouched() || Gdx.input.justTouched()) {
+            DrawMobileControls.visible = true;
             float scaleX = 160.0F / game.currScreen.x;
             int offsetY = (int)((game.currScreen.y - 144.0F / scaleX) / 2.0F * scaleX);
             this.touchLoc.set(Gdx.input.getX() * scaleX, (game.currScreen.y - Gdx.input.getY()) * scaleX - offsetY);
@@ -82,82 +151,145 @@ class InputProcessor extends Action {
             this.touchLoc.set(-1.0F, -1.0F);
          }
 
+         if (Game.gamepad == null) {
+            try {
+               com.badlogic.gdx.controllers.Controller current = com.badlogic.gdx.controllers.Controllers.getCurrent();
+               if (current != null) {
+                  configureGamepad(current);
+               }
+            } catch (Exception ignored) {}
+         }
+
          this.gamepadA = this.gamepadB = this.gamepadLeft = this.gamepadRight = this.gamepadUp = this.gamepadDown = this.gamepadStart = this.gamepadL = this.gamepadR = false;
          if (Game.gamepad != null) {
-            if (Game.gamepad.getButton(gamepadA1) || Game.gamepad.getButton(gamepadA2)) {
-               this.gamepadA = true;
-            }
+            com.badlogic.gdx.controllers.ControllerMapping mapping = Game.gamepad.getMapping();
+            if (mapping != null) {
+               if (Game.gamepad.getButton(gamepadA1) || Game.gamepad.getButton(gamepadA2) || Game.gamepad.getButton(mapping.buttonA)) {
+                  this.gamepadA = true;
+               }
 
-            if (Game.gamepad.getButton(gamepadB1) || Game.gamepad.getButton(gamepadB2)) {
-               this.gamepadB = true;
-            }
+               if (Game.gamepad.getButton(gamepadB1) || Game.gamepad.getButton(gamepadB2) || Game.gamepad.getButton(mapping.buttonB)) {
+                  this.gamepadB = true;
+               }
 
-            if (Game.gamepad.getButton(Game.gamepad.getMapping().buttonStart)) {
-               this.gamepadStart = true;
-            }
+               if (Game.gamepad.getButton(mapping.buttonStart) || Game.gamepad.getButton(mapping.buttonBack)) {
+                  this.gamepadStart = true;
+               }
 
-            if (Game.gamepad.getButton(Game.gamepad.getMapping().buttonL1) || Game.gamepad.getButton(Game.gamepad.getMapping().buttonL2)) {
-               this.gamepadL = true;
-            }
+               if (Game.gamepad.getButton(mapping.buttonL1) || Game.gamepad.getButton(mapping.buttonL2)) {
+                  this.gamepadL = true;
+               }
 
-            if (Game.gamepad.getButton(Game.gamepad.getMapping().buttonR1) || Game.gamepad.getButton(Game.gamepad.getMapping().buttonR2)) {
-               this.gamepadR = true;
-            }
+               if (Game.gamepad.getButton(mapping.buttonR1) || Game.gamepad.getButton(mapping.buttonR2)) {
+                  this.gamepadR = true;
+               }
 
-            if (Game.gamepad.getButton(Game.gamepad.getMapping().buttonDpadLeft)) {
-               this.gamepadLeft = true;
-            }
-
-            if (Game.gamepad.getButton(Game.gamepad.getMapping().buttonDpadRight)) {
-               this.gamepadRight = true;
-            }
-
-            if (Game.gamepad.getButton(Game.gamepad.getMapping().buttonDpadUp)) {
-               this.gamepadUp = true;
-            }
-
-            if (Game.gamepad.getButton(Game.gamepad.getMapping().buttonDpadDown)) {
-               this.gamepadDown = true;
-            }
-
-            this.gamepadAxisLeftX = Game.gamepad.getAxis(Game.gamepad.getMapping().axisLeftX);
-            this.gamepadAxisLeftY = Game.gamepad.getAxis(Game.gamepad.getMapping().axisLeftY);
-            if (this.gamepadAxisLeftX > gamepadMinAxis || this.gamepadAxisLeftX < -gamepadMinAxis) {
-               if (this.gamepadAxisLeftX > 0.0F) {
-                  this.gamepadRight = true;
-               } else {
+               if (Game.gamepad.getButton(mapping.buttonDpadLeft)) {
                   this.gamepadLeft = true;
                }
-            }
 
-            if (this.gamepadAxisLeftY > gamepadMinAxis || this.gamepadAxisLeftY < -gamepadMinAxis) {
-               if (this.gamepadAxisLeftY > 0.0F) {
-                  this.gamepadDown = true;
-               } else {
+               if (Game.gamepad.getButton(mapping.buttonDpadRight)) {
+                  this.gamepadRight = true;
+               }
+
+               if (Game.gamepad.getButton(mapping.buttonDpadUp)) {
                   this.gamepadUp = true;
                }
-            }
 
-            this.gamepadAxisRightX = Game.gamepad.getAxis(Game.gamepad.getMapping().axisRightX);
-            this.gamepadAxisRightY = Game.gamepad.getAxis(Game.gamepad.getMapping().axisRightY);
-            if (this.gamepadAxisRightX > gamepadMinAxis || this.gamepadAxisRightX < -gamepadMinAxis) {
-               if (this.gamepadAxisRightX > 0.0F) {
+               if (Game.gamepad.getButton(mapping.buttonDpadDown)) {
+                  this.gamepadDown = true;
+               }
+
+               this.gamepadAxisLeftX = Game.gamepad.getAxis(mapping.axisLeftX);
+               this.gamepadAxisLeftY = Game.gamepad.getAxis(mapping.axisLeftY);
+               if (this.gamepadAxisLeftX > gamepadMinAxis) {
                   this.gamepadRight = true;
-               } else {
+               } else if (this.gamepadAxisLeftX < -gamepadMinAxis) {
                   this.gamepadLeft = true;
                }
-            }
 
-            if (this.gamepadAxisRightY > gamepadMinAxis || this.gamepadAxisRightY < -gamepadMinAxis) {
-               if (this.gamepadAxisRightY > 0.0F) {
+               if (this.gamepadAxisLeftY > gamepadMinAxis) {
                   this.gamepadDown = true;
-               } else {
+               } else if (this.gamepadAxisLeftY < -gamepadMinAxis) {
+                  this.gamepadUp = true;
+               }
+
+               this.gamepadAxisRightX = Game.gamepad.getAxis(mapping.axisRightX);
+               this.gamepadAxisRightY = Game.gamepad.getAxis(mapping.axisRightY);
+               if (this.gamepadAxisRightX > gamepadMinAxis) {
+                  this.gamepadRight = true;
+               } else if (this.gamepadAxisRightX < -gamepadMinAxis) {
+                  this.gamepadLeft = true;
+               }
+
+               if (this.gamepadAxisRightY > gamepadMinAxis) {
+                  this.gamepadDown = true;
+               } else if (this.gamepadAxisRightY < -gamepadMinAxis) {
                   this.gamepadUp = true;
                }
             }
          }
 
-         if (!Gdx.input.isKeyPressed(keyboardUp) && !this.gamepadUp && !DrawMobileControls.upArrowSprite.getBoundingRectangle().contains(this.touchLoc)) {
+         boolean controllerUsed = this.gamepadA || this.gamepadB || this.gamepadStart
+                               || this.gamepadLeft || this.gamepadRight || this.gamepadUp || this.gamepadDown
+                               || this.gamepadL || this.gamepadR;
+         if (controllerUsed) {
+            DrawMobileControls.visible = false;
+         }
+
+         boolean isTyping = DrawSetupMenu.isTyping;
+
+         boolean kbUp = Gdx.input.isKeyPressed(keyboardUp) || Gdx.input.isKeyJustPressed(keyboardUp)
+                     || Gdx.input.isKeyPressed(Keys.UP) || Gdx.input.isKeyJustPressed(Keys.UP)
+                     || Gdx.input.isKeyPressed(Keys.DPAD_UP) || Gdx.input.isKeyJustPressed(Keys.DPAD_UP)
+                     || (!isTyping && (Gdx.input.isKeyPressed(Keys.W) || Gdx.input.isKeyJustPressed(Keys.W)));
+         boolean kbDown = Gdx.input.isKeyPressed(keyboardDown) || Gdx.input.isKeyJustPressed(keyboardDown)
+                       || Gdx.input.isKeyPressed(Keys.DOWN) || Gdx.input.isKeyJustPressed(Keys.DOWN)
+                       || Gdx.input.isKeyPressed(Keys.DPAD_DOWN) || Gdx.input.isKeyJustPressed(Keys.DPAD_DOWN)
+                       || (!isTyping && (Gdx.input.isKeyPressed(Keys.S) || Gdx.input.isKeyJustPressed(Keys.S)));
+         boolean kbLeft = Gdx.input.isKeyPressed(keyboardLeft) || Gdx.input.isKeyJustPressed(keyboardLeft)
+                       || Gdx.input.isKeyPressed(Keys.LEFT) || Gdx.input.isKeyJustPressed(Keys.LEFT)
+                       || Gdx.input.isKeyPressed(Keys.DPAD_LEFT) || Gdx.input.isKeyJustPressed(Keys.DPAD_LEFT)
+                       || (!isTyping && (Gdx.input.isKeyPressed(Keys.A) || Gdx.input.isKeyJustPressed(Keys.A)));
+         boolean kbRight = Gdx.input.isKeyPressed(keyboardRight) || Gdx.input.isKeyJustPressed(keyboardRight)
+                        || Gdx.input.isKeyPressed(Keys.RIGHT) || Gdx.input.isKeyJustPressed(Keys.RIGHT)
+                        || Gdx.input.isKeyPressed(Keys.DPAD_RIGHT) || Gdx.input.isKeyJustPressed(Keys.DPAD_RIGHT)
+                        || (!isTyping && (Gdx.input.isKeyPressed(Keys.D) || Gdx.input.isKeyJustPressed(Keys.D)));
+         boolean kbA = Gdx.input.isKeyPressed(keyboardA) || Gdx.input.isKeyJustPressed(keyboardA)
+                    || Gdx.input.isKeyPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.ENTER)
+                    || Gdx.input.isKeyPressed(Keys.DPAD_CENTER) || Gdx.input.isKeyJustPressed(Keys.DPAD_CENTER)
+                    || Gdx.input.isKeyPressed(Keys.BUTTON_A) || Gdx.input.isKeyJustPressed(Keys.BUTTON_A)
+                    || (!isTyping && (Gdx.input.isKeyPressed(Keys.Z) || Gdx.input.isKeyJustPressed(Keys.Z)
+                                   || Gdx.input.isKeyPressed(Keys.J) || Gdx.input.isKeyJustPressed(Keys.J)
+                                   || Gdx.input.isKeyPressed(Keys.SPACE) || Gdx.input.isKeyJustPressed(Keys.SPACE)));
+         boolean kbB = Gdx.input.isKeyPressed(keyboardB) || Gdx.input.isKeyJustPressed(keyboardB)
+                    || Gdx.input.isKeyPressed(Keys.ESCAPE) || Gdx.input.isKeyJustPressed(Keys.ESCAPE)
+                    || Gdx.input.isKeyPressed(Keys.BACKSPACE) || Gdx.input.isKeyJustPressed(Keys.BACKSPACE)
+                    || Gdx.input.isKeyPressed(Keys.BACK) || Gdx.input.isKeyJustPressed(Keys.BACK)
+                    || Gdx.input.isKeyPressed(Keys.BUTTON_B) || Gdx.input.isKeyJustPressed(Keys.BUTTON_B)
+                    || (!isTyping && (Gdx.input.isKeyPressed(Keys.X) || Gdx.input.isKeyJustPressed(Keys.X)
+                                   || Gdx.input.isKeyPressed(Keys.K) || Gdx.input.isKeyJustPressed(Keys.K)
+                                   || Gdx.input.isKeyPressed(Keys.SHIFT_LEFT) || Gdx.input.isKeyJustPressed(Keys.SHIFT_LEFT)));
+         boolean kbStart = Gdx.input.isKeyPressed(keyboardStart) || Gdx.input.isKeyJustPressed(keyboardStart)
+                        || Gdx.input.isKeyPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.ENTER)
+                        || Gdx.input.isKeyPressed(Keys.MENU) || Gdx.input.isKeyJustPressed(Keys.MENU)
+                        || Gdx.input.isKeyPressed(Keys.BUTTON_START) || Gdx.input.isKeyJustPressed(Keys.BUTTON_START)
+                        || (!isTyping && (Gdx.input.isKeyPressed(Keys.SPACE) || Gdx.input.isKeyJustPressed(Keys.SPACE)));
+         boolean kbL = Gdx.input.isKeyPressed(keyboardL) || Gdx.input.isKeyJustPressed(keyboardL)
+                    || Gdx.input.isKeyPressed(Keys.BUTTON_L1) || Gdx.input.isKeyJustPressed(Keys.BUTTON_L1)
+                    || (!isTyping && (Gdx.input.isKeyPressed(Keys.C) || Gdx.input.isKeyJustPressed(Keys.C)
+                                   || Gdx.input.isKeyPressed(Keys.Q) || Gdx.input.isKeyJustPressed(Keys.Q)));
+         boolean kbR = Gdx.input.isKeyPressed(keyboardR) || Gdx.input.isKeyJustPressed(keyboardR)
+                    || Gdx.input.isKeyPressed(Keys.BUTTON_R1) || Gdx.input.isKeyJustPressed(Keys.BUTTON_R1)
+                    || (!isTyping && (Gdx.input.isKeyPressed(Keys.V) || Gdx.input.isKeyJustPressed(Keys.V)
+                                   || Gdx.input.isKeyPressed(Keys.E) || Gdx.input.isKeyJustPressed(Keys.E)));
+
+         boolean keyboardUsed = kbUp || kbDown || kbLeft || kbRight || kbA || kbB || kbStart || kbL || kbR;
+         if (keyboardUsed && !isTyping) {
+            DrawMobileControls.visible = false;
+         }
+
+         if (!kbUp && !this.gamepadUp && !isTouchInside(game, DrawMobileControls.upArrowSprite)) {
             upJustPressed = false;
             upPressed = false;
          } else {
@@ -169,7 +301,7 @@ class InputProcessor extends Action {
             upPressed = true;
          }
 
-         if (!Gdx.input.isKeyPressed(keyboardDown) && !this.gamepadDown && !DrawMobileControls.downArrowSprite.getBoundingRectangle().contains(this.touchLoc)) {
+         if (!kbDown && !this.gamepadDown && !isTouchInside(game, DrawMobileControls.downArrowSprite)) {
             downJustPressed = false;
             downPressed = false;
          } else {
@@ -181,7 +313,7 @@ class InputProcessor extends Action {
             downPressed = true;
          }
 
-         if (!Gdx.input.isKeyPressed(keyboardLeft) && !this.gamepadLeft && !DrawMobileControls.leftArrowSprite.getBoundingRectangle().contains(this.touchLoc)) {
+         if (!kbLeft && !this.gamepadLeft && !isTouchInside(game, DrawMobileControls.leftArrowSprite)) {
             leftJustPressed = false;
             leftPressed = false;
          } else {
@@ -193,9 +325,7 @@ class InputProcessor extends Action {
             leftPressed = true;
          }
 
-         if (!Gdx.input.isKeyPressed(keyboardRight)
-            && !this.gamepadRight
-            && !DrawMobileControls.rightArrowSprite.getBoundingRectangle().contains(this.touchLoc)) {
+         if (!kbRight && !this.gamepadRight && !isTouchInside(game, DrawMobileControls.rightArrowSprite)) {
             rightJustPressed = false;
             rightPressed = false;
          } else {
@@ -207,7 +337,7 @@ class InputProcessor extends Action {
             rightPressed = true;
          }
 
-         if (!Gdx.input.isKeyPressed(keyboardA) && !Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.A) && !Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.Z) && !Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.ENTER) && !this.gamepadA && !DrawMobileControls.aSprite.getBoundingRectangle().contains(this.touchLoc)) {
+         if (!kbA && !this.gamepadA && !isTouchInside(game, DrawMobileControls.aSprite)) {
             aJustPressed = false;
             aPressed = false;
          } else {
@@ -219,7 +349,7 @@ class InputProcessor extends Action {
             aPressed = true;
          }
 
-         if (!Gdx.input.isKeyPressed(keyboardB) && !this.gamepadB && !DrawMobileControls.bSprite.getBoundingRectangle().contains(this.touchLoc)) {
+         if (!kbB && !this.gamepadB && !isTouchInside(game, DrawMobileControls.bSprite)) {
             bJustPressed = false;
             bPressed = false;
          } else {
@@ -231,7 +361,7 @@ class InputProcessor extends Action {
             bPressed = true;
          }
 
-         if (!Gdx.input.isKeyPressed(keyboardStart) && !this.gamepadStart && !DrawMobileControls.startSprite.getBoundingRectangle().contains(this.touchLoc)) {
+         if (!kbStart && !this.gamepadStart && !isTouchInside(game, DrawMobileControls.startSprite) && !isTouchInside(game, DrawMobileControls.selectSprite)) {
             startJustPressed = false;
             startPressed = false;
          } else {
@@ -243,7 +373,7 @@ class InputProcessor extends Action {
             startPressed = true;
          }
 
-         if (!Gdx.input.isKeyPressed(keyboardL) && !this.gamepadL) {
+         if (!kbL && !this.gamepadL && !isTouchInside(game, DrawMobileControls.lSprite)) {
             lJustPressed = false;
             lPressed = false;
          } else {
@@ -255,7 +385,7 @@ class InputProcessor extends Action {
             lPressed = true;
          }
 
-         if (!Gdx.input.isKeyPressed(keyboardR) && !this.gamepadR) {
+         if (!kbR && !this.gamepadR && !isTouchInside(game, DrawMobileControls.rSprite)) {
             rJustPressed = false;
             rPressed = false;
          } else {
@@ -265,6 +395,30 @@ class InputProcessor extends Action {
             }
 
             rPressed = true;
+         }
+
+         boolean kbF1 = Gdx.input.isKeyPressed(Keys.F1);
+         if (!kbF1 && !isTouchInside(game, DrawMobileControls.f1Sprite)) {
+            f1JustPressed = false;
+            f1Pressed = false;
+         } else {
+            f1JustPressed = false;
+            if (!f1Pressed) {
+               f1JustPressed = true;
+            }
+            f1Pressed = true;
+         }
+
+         boolean kbT = !isTyping && Gdx.input.isKeyPressed(Keys.T);
+         if (!kbT && !isTouchInside(game, DrawMobileControls.chatSprite)) {
+            tJustPressed = false;
+            tPressed = false;
+         } else {
+            tJustPressed = false;
+            if (!tPressed) {
+               tJustPressed = true;
+            }
+            tPressed = true;
          }
       }
    }

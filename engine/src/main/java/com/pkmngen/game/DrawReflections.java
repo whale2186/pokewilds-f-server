@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.math.Vector2;
 
 class DrawReflections extends Action {
    public Action.Layer layer = Action.Layer.map_142;
@@ -44,7 +45,8 @@ class DrawReflections extends Action {
 
             for (Pokemon pokemon : game.map.onscreenPokemon) {
                if (pokemon.currOwSprite != null && !pokemon.types.contains("GHOST")) {
-                  this.drawWithRipple(game, pokemon.currOwSprite, pokemon.position.x, pokemon.position.y - 4.0F - (pokemon.currOwSprite.getRegionHeight() - 8));
+                  Vector2 pos = game.coop == null ? pokemon.position : game.coop.creatureRenderPosition(pokemon);
+                  this.drawWithRipple(game, pokemon.currOwSprite, pos.x, pos.y - 4.0F - (pokemon.currOwSprite.getRegionHeight() - 8));
                }
             }
 
@@ -200,6 +202,27 @@ class DrawReflections extends Action {
                this.drawWithRipple(
                   game, game.player.currSprite, game.player.position.x, game.player.position.y - 4.0F - (game.player.currSprite.getRegionHeight() - 8)
                );
+            }
+
+            for (Player player : game.players.values()) {
+               if (player.network.tiles == game.map.tiles
+                     && game.cam.frustum.boundsInFrustum(player.position.x + 8, player.position.y + 16, 0, 24, 32, 1)) {
+                  if (player.currSprite != null && !player.isSleeping) {
+                     // DrawMap still renders the remote frame during FLY. Only the local player
+                     // has a Flying action that supplies a separate rider reflection.
+                     Vector2 drawPosition = game.coop == null ? player.position : game.coop.renderPosition(player);
+                     if (game.coop != null) drawPosition.add(game.coop.interactionOffset(player));
+                     this.drawWithRipple(
+                        game,
+                        player.currSprite,
+                        drawPosition.x,
+                        drawPosition.y - 4.0F - (player.currSprite.getRegionHeight() - 8)
+                     );
+                  }
+                  if (game.coop != null) {
+                     game.coop.drawFollowerReflection(player, this);
+                  }
+               }
             }
 
             game.mapBatch.setColor(this.prevColor);

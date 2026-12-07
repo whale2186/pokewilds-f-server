@@ -137,4 +137,23 @@ final class LanVisual {
         frame.setPosition(followerX + offset.x, followerY + offset.y + 4);
         frame.draw(game.mapBatch);
     }
+    void drawReflection(Game game, DrawReflections reflections, Vector2 offset) {
+        if (humanFollowerSprite != null) {
+            reflections.drawWithRipple(
+                game,
+                humanFollowerSprite,
+                followerX + offset.x,
+                followerY + offset.y - 4.0F - (humanFollowerSprite.getRegionHeight() - 8)
+            );
+        }
+        if (follower == null || (follower.types != null && follower.types.contains("GHOST"))) return;
+        Sprite sprite = phase == 1 ? follower.movingSprites.get(direction) : phase == 2 ? follower.altMovingSprites.get(direction) : follower.standingSprites.get(direction);
+        if (sprite == null) return;
+        reflections.drawWithRipple(
+            game,
+            sprite,
+            followerX + offset.x,
+            followerY + offset.y - 4.0F - (sprite.getRegionHeight() - 8)
+        );
+    }
 }

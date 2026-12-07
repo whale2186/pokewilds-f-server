@@ -3,14 +3,28 @@ package com.pkmngen.game.util;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Music.OnCompletionListener;
 import com.pkmngen.game.util.audio.AudioLoader;
-import gme.VGMPlayer;
+import java.lang.reflect.Method;
 
 public class LinkedMusic implements Music {
    Music music1;
    Music music2;
    Music currMusic;
-   public static VGMPlayer gbsPlayer = new VGMPlayer(44100);
+   private static Object gbsPlayerInstance;
+   private static boolean gbsFailed;
    public LinkedMusic.Type type = LinkedMusic.Type.NORMAL;
+
+   public static Object getGbsPlayer() {
+      if (gbsPlayerInstance == null && !gbsFailed) {
+         try {
+            Class<?> cls = Class.forName("gme.VGMPlayer");
+            gbsPlayerInstance = cls.getConstructor(int.class).newInstance(44100);
+         } catch (Throwable t) {
+            gbsFailed = true;
+            gbsPlayerInstance = null;
+         }
+      }
+      return gbsPlayerInstance;
+   }
 
    public LinkedMusic(String m1, String m2) {
       if (!m1.contains("pkmnmansion1") && !m2.contains("pkmnmansion1")) {
@@ -32,10 +46,14 @@ public class LinkedMusic implements Music {
          }
       } else {
          this.type = LinkedMusic.Type.GME;
-
          try {
-            gbsPlayer.loadFile("DMG-APEE-USA.gbs", "DMG-APEE-USA.gbs");
-            gbsPlayer.startTrack(38, 100);
+            Object player = getGbsPlayer();
+            if (player != null) {
+               Method load = player.getClass().getMethod("loadFile", String.class, String.class);
+               load.invoke(player, "DMG-APEE-USA.gbs", "DMG-APEE-USA.gbs");
+               Method start = player.getClass().getMethod("startTrack", int.class, int.class);
+               start.invoke(player, 38, 100);
+            }
          } catch (Exception e) {
             e.printStackTrace();
          }
@@ -46,8 +64,13 @@ public class LinkedMusic implements Music {
    public void play() {
       if (this.type == LinkedMusic.Type.GME) {
          try {
-            if (!gbsPlayer.isPlaying()) {
-               gbsPlayer.play();
+            Object player = getGbsPlayer();
+            if (player != null) {
+               Method isPlaying = player.getClass().getMethod("isPlaying");
+               if (!((Boolean) isPlaying.invoke(player))) {
+                  Method play = player.getClass().getMethod("play");
+                  play.invoke(player);
+               }
             }
          } catch (Exception e) {
             e.printStackTrace();
@@ -61,8 +84,13 @@ public class LinkedMusic implements Music {
    public void pause() {
       if (this.type == LinkedMusic.Type.GME) {
          try {
-            if (gbsPlayer.isPlaying()) {
-               gbsPlayer.pause();
+            Object player = getGbsPlayer();
+            if (player != null) {
+               Method isPlaying = player.getClass().getMethod("isPlaying");
+               if ((Boolean) isPlaying.invoke(player)) {
+                  Method pause = player.getClass().getMethod("pause");
+                  pause.invoke(player);
+               }
             }
          } catch (Exception e) {
             e.printStackTrace();
@@ -76,7 +104,11 @@ public class LinkedMusic implements Music {
    public void stop() {
       if (this.type == LinkedMusic.Type.GME) {
          try {
-            gbsPlayer.stop();
+            Object player = getGbsPlayer();
+            if (player != null) {
+               Method stop = player.getClass().getMethod("stop");
+               stop.invoke(player);
+            }
          } catch (Exception e) {
             e.printStackTrace();
          }
@@ -92,7 +124,17 @@ public class LinkedMusic implements Music {
 
    @Override
    public boolean isPlaying() {
-      return this.type == LinkedMusic.Type.GME ? gbsPlayer.isPlaying() : this.currMusic.isPlaying();
+      if (this.type == LinkedMusic.Type.GME) {
+         try {
+            Object player = getGbsPlayer();
+            if (player != null) {
+               Method isPlaying = player.getClass().getMethod("isPlaying");
+               return (Boolean) isPlaying.invoke(player);
+            }
+         } catch (Exception ignored) {}
+         return false;
+      }
+      return this.currMusic.isPlaying();
    }
 
    @Override
@@ -113,7 +155,11 @@ public class LinkedMusic implements Music {
    public void setVolume(float volume) {
       if (this.type == LinkedMusic.Type.GME) {
          try {
-            gbsPlayer.setVolume(volume);
+            Object player = getGbsPlayer();
+            if (player != null) {
+               Method setVol = player.getClass().getMethod("setVolume", double.class);
+               setVol.invoke(player, (double) volume);
+            }
          } catch (Exception e) {
             e.printStackTrace();
          }
@@ -128,7 +174,17 @@ public class LinkedMusic implements Music {
 
    @Override
    public float getVolume() {
-      return this.type == LinkedMusic.Type.GME ? (float)gbsPlayer.getVolume() : this.currMusic.getVolume();
+      if (this.type == LinkedMusic.Type.GME) {
+         try {
+            Object player = getGbsPlayer();
+            if (player != null) {
+               Method getVol = player.getClass().getMethod("getVolume");
+               return ((Double) getVol.invoke(player)).floatValue();
+            }
+         } catch (Exception ignored) {}
+         return 0.0F;
+      }
+      return this.currMusic.getVolume();
    }
 
    @Override

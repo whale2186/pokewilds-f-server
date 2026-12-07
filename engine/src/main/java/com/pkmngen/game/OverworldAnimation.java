@@ -51,7 +51,7 @@ class OverworldAnimation extends Action {
    public void step(Game game) {
       if (this.firstStep) {
          try {
-            FileHandle file = Gdx.files.internal("attacks/" + this.name + "/metadata.out");
+            FileHandle file = Game.checkForMods("attacks/" + this.name + "/metadata.out");
             Reader reader = file.reader();
             BufferedReader br = new BufferedReader(reader);
 
@@ -78,7 +78,7 @@ class OverworldAnimation extends Action {
          int i = 0;
 
          while (true) {
-            FileHandle filehandle = Gdx.files.internal("attacks/" + this.name + "/output/frame-" + String.format(Locale.ROOT, "%03d", i) + ".png");
+            FileHandle filehandle = Game.checkForMods("attacks/" + this.name + "/output/frame-" + String.format(Locale.ROOT, "%03d", i) + ".png");
             if (!filehandle.exists()) {
                break;
             }
@@ -88,7 +88,7 @@ class OverworldAnimation extends Action {
          }
       }
 
-      FileHandle filehandle = Gdx.files.internal("attacks/" + this.name + "/output/frame-" + String.format(Locale.ROOT, "%03d", this.frameNum) + ".png");
+      FileHandle filehandle = Game.checkForMods("attacks/" + this.name + "/output/frame-" + String.format(Locale.ROOT, "%03d", this.frameNum) + ".png");
       if (!filehandle.exists()) {
          game.actionStack.remove(this);
          game.insertAction(this.nextAction);

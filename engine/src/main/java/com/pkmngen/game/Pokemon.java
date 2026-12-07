@@ -491,6 +491,9 @@ public class Pokemon extends OverworldThing {
    }
 
    public void init(String specieName, int level, Pokemon.Generation generation, boolean isShiny, boolean isEgg) {
+      if (specieName != null && specieName.equalsIgnoreCase("nidoran")) {
+         specieName = Game.rand.nextBoolean() ? "nidoran_m" : "nidoran_f";
+      }
       if (level <= 0) {
          System.out.println("Bad level: " + String.valueOf(level));
          level = 1;
@@ -2517,6 +2520,12 @@ public class Pokemon extends OverworldThing {
          Pokemon.this.mapTiles = game.map.tiles;
          Pokemon.this.interiorIndex = game.map.tiles == game.map.overworldTiles ? 100 : game.map.interiorTilesIndex;
          Pokemon.this.drawThisFrame = true;
+         if (game.coop != null) {
+            // A dropped party member belongs to the player who placed it, even if
+            // the starter or an old save never assigned an owner to the party member.
+            Pokemon.this.previousOwner = game.player;
+            game.coop.identifyOwner(Pokemon.this);
+         }
          if (Pokemon.this.previousOwner != null || Pokemon.this.lanOwnerId != null) Pokemon.this.aggroPlayer = false;
          else if ("drapion".equals(Pokemon.this.specie.name)) Pokemon.this.aggroPlayer = true;
          Pokemon.this.isRunning = false;

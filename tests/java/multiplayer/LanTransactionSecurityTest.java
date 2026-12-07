@@ -121,7 +121,7 @@ public final class LanTransactionSecurityTest {
 
     static void snapshot(Socket socket) throws Exception {
         String self = UUID.randomUUID().toString(), host = UUID.randomUUID().toString();
-        send(socket, "{\"type\":\"WELCOME\",\"version\":1,\"id\":\"" + self + "\",\"hostId\":\"" + host
+        send(socket, "{\"type\":\"WELCOME\",\"version\":" + LanSession.PROTOCOL_VERSION + ",\"id\":\"" + self + "\",\"hostId\":\"" + host
             + "\",\"bootstrapLength\":0,\"resourceCount\":0,\"peerCount\":2}");
         send(socket, posePacket(self, "guest", "0", "0", "-1")); send(socket, posePacket(host, "host", "0", "0", "-1"));
         send(socket, "{\"type\":\"READY\"}");

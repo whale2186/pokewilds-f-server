@@ -18,6 +18,19 @@ public final class LanOptions {
         return parse(new String[]{"--coop-join=" + endpoint, "--coop-name=" + name});
     }
 
+    public static LanOptions forHost(String world, boolean createWorld, int size, String name) {
+        LanOptions options = new LanOptions();
+        options.mode = "host";
+        options.world = (world == null || world.trim().isEmpty()) ? "default" : world.trim();
+        options.createWorld = createWorld;
+        options.size = Math.max(30000, Math.min(100000, size));
+        options.name = (name == null || name.trim().isEmpty()) ? "player" : name.trim();
+        options.nameSpecified = true;
+        options.address = "0.0.0.0";
+        options.port = 54555;
+        return options;
+    }
+
     public static LanOptions parse(String[] args) {
         LanOptions out = new LanOptions();
         for (String arg : args) {

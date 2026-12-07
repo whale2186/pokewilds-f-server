@@ -36,11 +36,29 @@ class DisplayText extends Action {
    boolean firstStep;
    public static boolean unownText = false;
    Texture unownTiles;
-   public static final Pattern DIACRITICS_AND_FRIENDS = Pattern.compile("[\\p{InCombiningDiacriticalMarks}\\p{IsLm}\\p{IsSk}]+");
+   public static final Pattern DIACRITICS_AND_FRIENDS = initDiacriticsPattern();
+
+   private static Pattern initDiacriticsPattern() {
+      try {
+         return Pattern.compile("[\\p{M}\\p{Lm}\\p{Sk}]+");
+      } catch (Exception e1) {
+         try {
+            return Pattern.compile("[\\p{InCombiningDiacriticalMarks}\\p{IsLm}\\p{IsSk}]+");
+         } catch (Exception e2) {
+            return Pattern.compile("[\\u0300-\\u036f]+");
+         }
+      }
+   }
 
    private static String stripDiacritics(String str) {
+      if (str == null || str.isEmpty()) {
+         return str;
+      }
       str = Normalizer.normalize(str, Form.NFD);
-      return DIACRITICS_AND_FRIENDS.matcher(str).replaceAll("");
+      if (DIACRITICS_AND_FRIENDS != null) {
+         str = DIACRITICS_AND_FRIENDS.matcher(str).replaceAll("");
+      }
+      return str;
    }
 
    public DisplayText(Game game, String textString, String playSound, Action triggerAction, Action nextAction) {
@@ -116,7 +134,10 @@ class DisplayText extends Action {
                letterSprite = game.textDict.get(null);
             }
          } else {
-            letter = stripDiacritics(Character.toString(letter)).charAt(0);
+            String stripped = stripDiacritics(Character.toString(letter));
+            if (!stripped.isEmpty()) {
+               letter = stripped.charAt(0);
+            }
             if (letter == '!') {
                letterSprite = new Sprite(this.unownTiles, 260, 0, 10, 9);
             } else if (letter == '?') {

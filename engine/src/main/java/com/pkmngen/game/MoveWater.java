@@ -147,8 +147,14 @@ class MoveWater extends Action {
             } else if (tile.isWaterfall) {
                if (this.campfireTimer % 40 == 0) {
                   tile.sprite.setRegion(tile.sprite.getRegionX() % 48, tile.sprite.getRegionY(), 16, 16);
+                  if (tile.overSprite != null && tile.overSprite != tile.sprite) {
+                     tile.overSprite.setRegion(tile.overSprite.getRegionX() % 48, tile.overSprite.getRegionY(), 16, 16);
+                  }
                } else if (this.campfireTimer % 40 == 19) {
                   tile.sprite.setRegion(tile.sprite.getRegionX() % 48 + 48, tile.sprite.getRegionY(), 16, 16);
+                  if (tile.overSprite != null && tile.overSprite != tile.sprite) {
+                     tile.overSprite.setRegion(tile.overSprite.getRegionX() % 48 + 48, tile.overSprite.getRegionY(), 16, 16);
+                  }
                }
             } else if (tile.isLava) {
                if (this.campfireTimer % 20 == 0) {
@@ -362,6 +368,17 @@ class MoveWater extends Action {
             if (currTile != null && (currTile.shoreOcean != null || currTile.shoreTidal != null)) {
                game.insertAction(game.player.new WaterSplash(true, game.player.new WaterSplash(false, null)));
             }
+            for (Player remotePlayer : game.players.values()) {
+               if (remotePlayer.network.tiles == game.map.tiles) {
+                  Vector2 rPos = remotePlayer.position.cpy();
+                  rPos.x = rPos.x - rPos.x % 16.0F;
+                  rPos.y = rPos.y - rPos.y % 16.0F;
+                  Tile rTile = game.map.tiles.get(rPos);
+                  if (rTile != null && (rTile.shoreOcean != null || rTile.shoreTidal != null)) {
+                     game.insertAction(remotePlayer.new WaterSplash(true, remotePlayer.new WaterSplash(false, null)));
+                  }
+               }
+            }
          } else if (this.shoreTimer == 48) {
             shoreIndex = 4;
             Vector2 pos = game.player.position.cpy();
@@ -370,6 +387,17 @@ class MoveWater extends Action {
             Tile currTile = game.map.tiles.get(pos);
             if (currTile != null && (currTile.shoreOcean != null || currTile.shoreTidal != null)) {
                game.insertAction(game.player.new WaterSplash(true, game.player.new WaterSplash(false, null)));
+            }
+            for (Player remotePlayer : game.players.values()) {
+               if (remotePlayer.network.tiles == game.map.tiles) {
+                  Vector2 rPos = remotePlayer.position.cpy();
+                  rPos.x = rPos.x - rPos.x % 16.0F;
+                  rPos.y = rPos.y - rPos.y % 16.0F;
+                  Tile rTile = game.map.tiles.get(rPos);
+                  if (rTile != null && (rTile.shoreOcean != null || rTile.shoreTidal != null)) {
+                     game.insertAction(remotePlayer.new WaterSplash(true, remotePlayer.new WaterSplash(false, null)));
+                  }
+               }
             }
          } else if (this.shoreTimer == 64) {
             shoreIndex = 5;

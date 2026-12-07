@@ -25,6 +25,10 @@ import shark.SharkLog;
 
 public class DesktopLauncher {
    public static void main(String[] args) {
+      if (args.length == 1 && "--protocol-version".equals(args[0])) {
+         System.out.println(com.pkmngen.game.multiplayer.LanSession.PROTOCOL_VERSION);
+         return;
+      }
       if (args.length > 0 && "--server".equals(args[0])) {
          com.pkmngen.game.DedicatedServer.main(java.util.Arrays.copyOfRange(args, 1, args.length));
          return;

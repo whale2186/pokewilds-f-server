@@ -32,12 +32,14 @@ class ChangePlayerCharacter extends Action {
       FileHandle directory = Gdx.files.local("mods/player/");
       FileHandle[] files = directory.list();
 
-      for (FileHandle file : files) {
-         if (file.isDirectory()) {
-            String filename = file.name();
-            if (!this.characters.contains(filename)) {
-               this.characters.add(filename);
-               System.out.println("Found mods for: " + filename);
+      if (files != null) {
+         for (FileHandle file : files) {
+            if (file.isDirectory()) {
+               String filename = file.name();
+               if (!this.characters.contains(filename)) {
+                  this.characters.add(filename);
+                  System.out.println("Found mods for: " + filename);
+               }
             }
          }
       }

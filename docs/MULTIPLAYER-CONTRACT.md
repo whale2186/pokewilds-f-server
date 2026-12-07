@@ -25,7 +25,7 @@ Class `com.pkmngen.game.multiplayer.LanSession implements AutoCloseable`:
 
 ## State invariants
 
-- Versioned fixed handshake. Readiness only after bootstrap, all resources and roster received; no independently generated guest world.
+- `LanSession.PROTOCOL_VERSION` is the compatibility ID (2 for v1.0.0), independent of the release tag. An incompatible `HELLO` gets `VERSION_MISMATCH` and the required protocol before any world data or roster entry. The client also checks the server's `WELCOME` version. Readiness only after bootstrap, all resources and roster are received.
 - Server assigns random session IDs; display-name collisions do not steal identities. All proposals/poses bound to socket identity; remote cannot claim another peer or change bootstrap.
 - Revision 1 initial values. Absent key expectedRevision=0. Each successful write increments its key revision; stale CAS rejects and returns authoritative value. Mutations from unjoined clients rejected. Policy denial increments reject counter for proposer.
 - Host serializes mutations atomically; broadcast accepted Values to all including initiator. Snapshot/join ordering must not lose concurrent mutations.

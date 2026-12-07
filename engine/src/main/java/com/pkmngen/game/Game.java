@@ -56,7 +56,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
-import javax.swing.JOptionPane;
+import com.pkmngen.game.util.Dialogs;
 
 public class Game extends ApplicationAdapter {
    public static Game staticGame;
@@ -158,6 +158,7 @@ public class Game extends ApplicationAdapter {
    private boolean inFullScreen = false;
 
    LanCoop coop;
+   LanHud localHud;
    PlayerProfile playerProfile;
    void rememberPlayerProfile(String name) {
       if (this.player == null) return;
@@ -166,7 +167,7 @@ public class Game extends ApplicationAdapter {
       if (!next.valid()) return;
       this.player.name = next.name;
       if (next.same(this.playerProfile)) return;
-      try { next.write(java.nio.file.Paths.get("player-profile.json")); this.playerProfile = next; }
+      try { next.write(com.pkmngen.game.util.Save.resolvePath("player-profile.json")); this.playerProfile = next; }
       catch (IOException error) { System.err.println("Cannot save player appearance: " + error.getMessage()); }
    }
    private boolean mainMenuRequested;
@@ -177,6 +178,7 @@ public class Game extends ApplicationAdapter {
    private void returnToMainMenu() {
       this.mainMenuRequested = false;
       this.rememberPlayerProfile(this.player.name);
+      if (this.localHud != null) this.localHud.closeEditor();
       if (this.coop != null) { this.coop.close(); this.coop = null; }
       if (this.client != null) {
          if (this.type == Type.CLIENT && this.client.isConnected())
@@ -306,7 +308,7 @@ public class Game extends ApplicationAdapter {
       this.font.getRegion().getTexture().setFilter(TextureFilter.Linear, TextureFilter.Linear);
       this.font.setColor(Color.BLACK);
       this.player = new Player();
-      this.playerProfile = PlayerProfile.read(java.nio.file.Paths.get("player-profile.json"));
+      this.playerProfile = PlayerProfile.read(com.pkmngen.game.util.Save.resolvePath("player-profile.json"));
       if (this.playerProfile != null) this.playerProfile.apply(this.player);
       if (this.coop != null && !this.coop.options.nameSpecified && this.playerProfile != null
             && this.playerProfile.name.matches("[A-Za-z0-9_-]{1,24}")) this.coop.options.name = this.playerProfile.name;
@@ -316,7 +318,10 @@ public class Game extends ApplicationAdapter {
       this.initBrailleDict();
       this.initInverseTextDict();
       this.insertAction(new InputProcessor());
-      if (Gdx.app.getType() == ApplicationType.Android) {
+      this.localHud = new LanHud(this, null);
+      if (Gdx.app != null && Gdx.app.getType() == ApplicationType.Android) {
+         Gdx.input.setCatchKey(Keys.BACK, true);
+         Gdx.input.setCatchKey(Keys.MENU, true);
          this.insertAction(new DrawMobileControls(this));
       }
 
@@ -331,15 +336,41 @@ public class Game extends ApplicationAdapter {
       System.out.println(Gdx.gl.glGetString(7937));
       System.out.println("OpenGL info");
       System.out.println(Gdx.gl.glGetString(7938));
-      this.cloudTexture = TextureCache.get(Gdx.files.local("cloud5.png"));
-      this.nightTexture = TextureCache.get(Gdx.files.local("stars1.png"));
+      this.cloudTexture = TextureCache.get(checkForMods("cloud5.png"));
+      this.nightTexture = TextureCache.get(checkForMods("stars1.png"));
       this.currCloudTexture = this.cloudTexture;
-      this.islandTexture = TextureCache.get(Gdx.files.local("island1.png"));
+      this.islandTexture = TextureCache.get(checkForMods("island1.png"));
       if (this.skipUpdateCheck) {
          this.versionControl.checkVersion();
       }
 
-      gamepad = Controllers.getCurrent();
+      try {
+         Controllers.addListener(new com.badlogic.gdx.controllers.ControllerAdapter() {
+            @Override
+            public void connected(Controller controller) {
+               System.out.println("Controller connected: " + controller.getName());
+               Game.gamepad = controller;
+               InputProcessor.configureGamepad(controller);
+            }
+
+            @Override
+            public void disconnected(Controller controller) {
+               System.out.println("Controller disconnected: " + controller.getName());
+               if (Game.gamepad == controller) {
+                  Game.gamepad = Controllers.getCurrent();
+                  if (Game.gamepad != null) {
+                     InputProcessor.configureGamepad(Game.gamepad);
+                  }
+               }
+            }
+         });
+         gamepad = Controllers.getCurrent();
+         if (gamepad != null) {
+            InputProcessor.configureGamepad(gamepad);
+         }
+      } catch (Exception e) {
+         System.out.println("Controllers initialization note: " + e.getMessage());
+      }
 
       try {
          FileHandle file = Gdx.files.local("settings.txt");
@@ -363,7 +394,18 @@ public class Game extends ApplicationAdapter {
          }
       }
 
-      this.viewport.setUnitsPerPixel(1.0F / this.scale);
+      if (Gdx.app.getType() == ApplicationType.Android) {
+         int w = Gdx.graphics.getWidth();
+         int h = Gdx.graphics.getHeight();
+         if (h > 0) {
+            float unitsPerPixel = w >= h ? (144.0F / h) : (160.0F / w);
+            this.viewport.setUnitsPerPixel(unitsPerPixel);
+         } else {
+            this.viewport.setUnitsPerPixel(1.0F / this.scale);
+         }
+      } else {
+         this.viewport.setUnitsPerPixel(1.0F / this.scale);
+      }
       System.out.print("Frame Buffers enabled: ");
       System.out.println(canUseFrameBuffers);
       if (this.coop != null) this.coop.create();
@@ -387,6 +429,7 @@ public class Game extends ApplicationAdapter {
    @Override
    public void dispose() {
       this.rememberPlayerProfile(this.player.name);
+      if (this.localHud != null) this.localHud.dispose();
       if (this.coop != null) this.coop.close();
       this.mapBatch.dispose();
       this.uiBatch.dispose();
@@ -713,6 +756,14 @@ public class Game extends ApplicationAdapter {
       this.coop.create();
    }
 
+   public void hostCoop(String world, boolean createWorld, int size, String name) {
+      LanOptions options = LanOptions.forHost(world, createWorld, size, name);
+      this.rememberPlayerProfile(name);
+      if (this.coop != null) this.coop.close();
+      this.coop = new LanCoop(this, options);
+      this.coop.create();
+   }
+
    public void initClient(String ip) throws IOException {
       if (this.client != null) {
          this.client.close();
@@ -874,7 +925,10 @@ public class Game extends ApplicationAdapter {
    public static FileHandle checkForMods(String path) {
       FileHandle file = Gdx.files.local("mods/" + path);
       if (!file.exists()) {
-         file = Gdx.files.internal(path);
+         file = Gdx.files.local(path);
+         if (!file.exists()) {
+            file = Gdx.files.internal(path);
+         }
       }
 
       return file;
@@ -1097,7 +1151,12 @@ public class Game extends ApplicationAdapter {
          }
       }
 
-      if (this.coop != null) this.coop.drawStatus();
+      if (this.coop != null) {
+         this.coop.drawStatus();
+      } else if (this.localHud != null) {
+         this.localHud.update();
+         this.localHud.draw();
+      }
       this.uiBatch.end();
       if (this.coop != null) this.coop.afterFrame();
       if (!PkmnMap.PeriodicSave.isSaveOld()) {
@@ -1122,14 +1181,12 @@ public class Game extends ApplicationAdapter {
    @Override
    public void resize(int width, int height) {
       if (height > 0) {
-         this.viewport.update(width + width % 2, height + height % 2);
          if (Gdx.app.getType() == ApplicationType.Android) {
-            int menuHeight = 160 * height / width;
-            int offsetY = (menuHeight - 144) / 2;
-            this.uiBatch.getProjectionMatrix().setToOrtho2D(0.0F, -offsetY, 160.0F, menuHeight);
-            int viewportWidth = 160;
-            System.out.printf("Setting android width = %f, height = %f%n", this.cam.viewportWidth, this.cam.viewportHeight);
-         } else {
+            float unitsPerPixel = width >= height ? (144.0F / height) : (160.0F / width);
+            this.viewport.setUnitsPerPixel(unitsPerPixel);
+         }
+         this.viewport.update(width + width % 2, height + height % 2);
+         if (width >= height) {
             float pixelHeight = 0.0F;
             if (height % 2 == 1) {
                pixelHeight = 144.0F / height;
@@ -1138,17 +1195,14 @@ public class Game extends ApplicationAdapter {
             int menuWidth = 144 * width / height;
             int offsetX = (menuWidth - 160) / 2;
             this.uiBatch.getProjectionMatrix().setToOrtho2D(-offsetX, 0.0F, menuWidth, 144.0F - pixelHeight);
-            int scale = this.scale;
-            if (this.cinematic) {
-               scale++;
-            }
-
-            int viewportWidth = Math.round((float)width / scale - (float)width / scale % 2.0F);
-            int viewportHeight = Math.round((float)height / scale - (float)height / scale % 2.0F);
-            System.out.printf("Setting else width = %f, height = %f%n", this.cam.viewportWidth, this.cam.viewportHeight);
+         } else {
+            int menuHeight = 160 * height / width;
+            int offsetY = (menuHeight - 144) / 2;
+            this.uiBatch.getProjectionMatrix().setToOrtho2D(0.0F, -offsetY, 160.0F, menuHeight);
          }
 
          this.currScreen.set(width, height);
+         DrawMobileControls.updatePositions(this);
       }
    }
 
@@ -1311,8 +1365,8 @@ public class Game extends ApplicationAdapter {
             StackTraces.writeStackTrace(throwable, writer);
             StringWriter traceback = new StringWriter();
             StackTraces.writeStackTrace(throwable, new PrintWriter(traceback));
-            JOptionPane.showMessageDialog(
-               null,
+            Dialogs.showMessage(
+               "Error",
                message
                   + traceback.toString()
                   + "\n\nPlease report this issue on the PokeWilds discord or Github, and attach "

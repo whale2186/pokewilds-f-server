@@ -6462,6 +6462,8 @@ class GenIsland1 extends Action {
          } else {
             game.actionStack.remove(this);
 
+            WorldTerrain.finishOverworld(game.map);
+
             for (Tile edgeTile : this.edges) {
                game.map.edges.add(edgeTile.position.cpy());
             }

@@ -113,7 +113,7 @@ public final class LanSession implements AutoCloseable {
         }
     }
 
-    private static final int VERSION = 1;
+    public static final int PROTOCOL_VERSION = 2;
     private static final int MAX_FRAME = 524288;
     private static final int MAX_RESOURCES = 524288;
     private static final int MAX_PEERS = 16;
@@ -225,8 +225,8 @@ public final class LanSession implements AutoCloseable {
             connection.startWriter();
             session.startWatchdog();
             session.startPoseTicker();
-            connection.send(profile == null ? frame("HELLO", "version", VERSION, "name", name)
-                    : frame("HELLO", "version", VERSION, "name", name, "profile", profile));
+            connection.send(profile == null ? frame("HELLO", "version", PROTOCOL_VERSION, "name", name)
+                    : frame("HELLO", "version", PROTOCOL_VERSION, "name", name, "profile", profile));
             session.startWorker("reader", () -> session.readGuest(connection));
             synchronized (session.lock) {
                 long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(SETUP_TIMEOUT);
@@ -490,7 +490,12 @@ public final class LanSession implements AutoCloseable {
                 connection.profile = string(hello, "profile");
                 if (!connection.profile.matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")) throw new IOException("Invalid profile UUID");
             } else schema(hello, "HELLO", "version", "name");
-            if (integer(hello, "version") != VERSION) throw new IOException("incompatible protocol version");
+            long clientVersion = integer(hello, "version");
+            if (clientVersion != PROTOCOL_VERSION) {
+                // No world or roster is sent to a client that cannot read it.
+                connection.write(frame("VERSION_MISMATCH", "version", PROTOCOL_VERSION));
+                return;
+            }
             String name = string(hello, "name"); validName(name);
             synchronized (lock) {
                 if (closed || connection.dead) return;
@@ -506,7 +511,7 @@ public final class LanSession implements AutoCloseable {
                 final Map<String, Value> snapshot = new LinkedHashMap<String, Value>(values);
                 final List<Pose> peers = new ArrayList<Pose>(roster.values());
                 connection.enqueue(() -> {
-                    JsonObject manifest = frame("WELCOME", "version", VERSION, "id", connection.identity,
+                    JsonObject manifest = frame("WELCOME", "version", PROTOCOL_VERSION, "id", connection.identity,
                             "hostId", id, "bootstrapLength", bootstrap.length(),
                             "resourceCount", snapshot.size(), "peerCount", peers.size());
                     if (connection.profile != null) manifest.addProperty("returning", saved != null);
@@ -571,12 +576,16 @@ public final class LanSession implements AutoCloseable {
                 String type = string(packet, "type");
                 synchronized (lock) {
                     if (assemblingId != null && !"TX_ACK".equals(type)) throw new IOException("interleaved transaction result");
-                    if ("WELCOME".equals(type) && !welcome && !connected) {
+                    if ("VERSION_MISMATCH".equals(type) && !welcome && !connected) {
+                        schema(packet, type, "version");
+                        throw new VersionMismatch(integer(packet, "version"));
+                    } else if ("WELCOME".equals(type) && !welcome && !connected) {
                         if (packet.has("returning")) {
                             schema(packet, type, "version", "id", "hostId", "bootstrapLength", "resourceCount", "peerCount", "returning");
                             returning = bool(packet, "returning");
                         } else schema(packet, type, "version", "id", "hostId", "bootstrapLength", "resourceCount", "peerCount");
-                        if (integer(packet, "version") != VERSION) throw new IOException("incompatible protocol version");
+                        long serverVersion = integer(packet, "version");
+                        if (serverVersion != PROTOCOL_VERSION) throw new VersionMismatch(serverVersion);
                         id = string(packet, "id"); hostId = string(packet, "hostId"); authorityId = hostId;
                         if (!validId(id) || !validId(hostId) || id.equals(hostId)) throw new IOException("invalid assigned identities");
                         bootstrapLength = integer(packet, "bootstrapLength");
@@ -639,11 +648,23 @@ public final class LanSession implements AutoCloseable {
                 }
             }
         } catch (IOException | RuntimeException error) {
-            if (!closed) failure = "LAN host disconnected or sent invalid data: " + error.getMessage();
+            if (!closed) {
+                if (error instanceof VersionMismatch) failure = error.getMessage();
+                else if (!welcome && error instanceof java.io.EOFException)
+                    failure = "Server closed the handshake. Check that the server supports LAN protocol " + PROTOCOL_VERSION + ".";
+                else failure = "LAN host disconnected or sent invalid data: " + error.getMessage();
+            }
         } finally {
             connected = false;
             connection.shutdown();
             synchronized (lock) { lock.notifyAll(); }
+        }
+    }
+
+    private static final class VersionMismatch extends IOException {
+        VersionMismatch(long serverVersion) {
+            super("Incompatible multiplayer versions: client protocol " + PROTOCOL_VERSION
+                    + ", server requires " + serverVersion + ". Install a compatible client or update the server.");
         }
     }
 

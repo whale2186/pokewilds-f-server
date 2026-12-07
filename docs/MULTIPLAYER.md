@@ -1,6 +1,6 @@
 # Experimental LAN co-op
 
-The reconstructed v0.8.11 engine now has an opt-in LAN implementation. This is not the original release's legacy Kryo multiplayer, and an unmodified release cannot join it. Use matching builds on all machines. Use the same client and server release files.
+The reconstructed v0.8.11 engine now has an opt-in LAN implementation. This is not the original release's legacy Kryo multiplayer, and an unmodified release cannot join it. Release v1.0.0 starts LAN protocol 2. Both peers must support that protocol; earlier protocol-1 builds are rejected at the handshake, before they receive world data. A release version is not a save-file format.
 
 ## Dedicated server and server list
 
@@ -50,16 +50,30 @@ separate: dedicated edits are currently resumed by the dedicated runner, rather
 than imported back into solo play. Keep the snapshot and world identity together.
 A world lock prevents two dedicated runners from opening the same directory.
 
-Dedicated mode advances the shared clock, harvest timers and wild Pokémon roaming.
+Dedicated mode advances the shared clock, harvest timers, breeding and wild Pokémon roaming.
+Compatible Pokémon in suitable habitat can lay eggs even when their trainer is offline. The server saves the egg and its trainer ID as part of the world, and clients receive it on join. Graphical co-op hosts run the original breeding upkeep for the shared world; guests do not spawn their own copy of the egg.
 Aggressive wild Pokémon chase nearby players on the same floor. Provoked Pokémon
 prefer the player who provoked them. Fences block pursuit, and Fly, Charm and busy
 players are respected. Wild Drapion retain their original aggressive behavior.
 
 Nighttime ghosts use the original per-player encounters in deep forests, graveyards
 and wooded lakes, including the reveal, pursuit and wild battle. Nearby lights and
-Flash provide protection. These encounters run for multiplayer guests too. Tidal
-simulation still depends on graphical host actions. Existing co-op limits below
-still apply. The dedicated authority occupies
+Flash provide protection. These encounters run for multiplayer guests too.
+
+### Tides on land
+
+The floodable sand tiles use the same day/night schedule in solo and multiplayer:
+
+| Clock event | Tidal terrain |
+| --- | --- |
+| Dawn (day countdown resets to 18000) | Flooded |
+| Day countdown reaches 13000 | Exposed |
+| Day countdown reaches 5000 | Flooded |
+| Night starts (night countdown resets to 5000) | Exposed |
+
+A graphical host runs the original shoreline wave and sound. Guests receive terrain updates as the host applies them. A dedicated server uses the same terrain names and clock phases in revision-checked batches; the original travelling wave/sound is not reproduced on the headless server. On join the client draws the shoreline from the received tile flags. This does not change ordinary water, interior tiles, item stacks, or signs. It is not a change to Surf or fishing rules.
+
+Existing co-op limits below still apply. The dedicated authority occupies
 one protocol slot but has no rendered avatar. Player bags and parties remain
 private client saves.
 
@@ -101,7 +115,7 @@ The wrapper builds before launching. `JAVA_HOME` can select a JDK; the tested JD
 - Revisioned resource edits. A batch succeeds entirely or fails entirely. Conflicting private party/item effects are rolled back; absent-key rejections remove optimistic creations and refund costs.
 - Pokémon ownership identifiers persist in network/save data. Dropping waits for party removal before publishing; stale queued pickups cannot add an already-collected creature again.
 
-These are **local private state**, not shared inventories: player bag, party, selection and ordinary encounter battles. Co-op is not shared combat, PvP or a trading protocol.
+Player bags, parties, selection and ordinary encounter battles are private. Trades explicitly exchange party members; player battles use temporary copies and do not change either player's actual party.
 
 ## Saves and identity
 
@@ -121,7 +135,7 @@ Different same-named worlds receive different UUIDs. Preserve the profile file a
 - One island per session. Cross-island generation/travel is blocked.
 - Shared storage-box operations are blocked. Shared overworld battles use a revision-checked creature reservation; competing interactions are rejected until the battle ends. Grass/fishing encounters remain local by design; their complete combat flows were not part of the graphical acceptance suite.
 - Existing interior layers have protocol representation and layer-aware avatars. Full building placement, new route/interior allocation, every field move, dungeon progression and all menu paths have **not** been exhaustively tested.
-- No PvP, trading, shared battle turns, host migration or automatic reconnection UI.
+- Player battles are currently one Pokémon per trainer. Full-party switching and the full single-player move and status-effect rules are not implemented in PvP. There is no host migration or automatic reconnection UI.
 - Trusted-LAN prototype, not an anti-cheat/security boundary. Socket identities and payload/queue limits do not authenticate human players or validate every game rule. Modified peers can cheat.
 - Protocol limits: 16 peers, 524,288 resource keys including tombstones/receipts, 128 MiB aggregate UTF-8 resource data, 64 KiB per resource value; 128 keys and 256 KiB per atomic transaction. The adapter reserves one transaction key for a private-effect receipt. These are bounds, **not** tested 16-player performance claims. Very large worlds or long-running sessions can hit them.
 - Terrain scans and host-authoritative updates are periodic; this is not latency-optimized networking. Higher-latency physical LANs, Windows/macOS and sustained multi-hour sessions remain untested.
@@ -165,9 +179,9 @@ All network verification used loopback on this Linux machine. No second physical
 
 ## Dedicated generation and simulation
 
-New dedicated worlds use `DedicatedWorld`, a graphics-free save-data generator. It creates a 129×129 overworld with forest, deep forest, savanna, desert, snow, volcano, graveyard, wooded lake, mountain and oasis terrain, trees, tall grass, flowers, rocks, wild Pokémon and a three-floor ruin. Existing worlds are loaded without regeneration. The generator is separate from `GenIsland1`: the original mansion, fossil laboratory, legendary puzzles, breeding and special scripted encounters are not reproduced.
+New dedicated worlds use the original `GenIsland1` generator in a headless environment. Existing worlds are loaded without regeneration. Generating the terrain and structures does not imply that every interior, legendary puzzle or scripted encounter works in multiplayer.
 
-`DedicatedSimulation` advances land and water roaming and habitat harvest timers using bundled species metadata. Habitat and harvest rules are shared with `Specie`, including the surrounding habitat search and shelter bonus. Moves and HP use the game data. Roaming respects tile occupancy and pauses within 80 pixels of players; habitat timers continue. Owned Pokémon stay where placed. Battle reservations stop simulation and competing edits, and dedicated servers clear reservations whose player has disconnected. Grass and fishing encounters continue through the ordinary client battle path. Battles are private to the player who reserves the creature.
+`DedicatedSimulation` advances land and water roaming and habitat harvest timers using bundled species metadata. Habitat and harvest rules are shared with `Specie`, including the surrounding habitat search and shelter bonus. Moves and HP use the game data. Roaming respects tile occupancy. Owned Pokémon stay where placed and can breed without roaming. Battle reservations stop simulation and competing edits, and dedicated servers clear reservations whose player has disconnected. Grass and fishing encounters continue through the ordinary client battle path. Battles are private to the player who reserves the creature.
 
 Terrain edits, chopping, smashing, harvesting, placement and creature capture use the existing atomic resource transactions and dedicated snapshot persistence. Canonical terrain routes are included in bootstrap metadata so terraforming can change biome routes. Timer updates preserve client creature object identity for interaction actions. The headless tests cover the protocol state changes, simulation, reservation contention and save/restart; they do not establish complete graphical menu or dungeon progression coverage.
 
@@ -214,6 +228,10 @@ The spectator display receives only the active combatants, HP/status, turn and b
 The display is a live battle summary with Pokémon sprites and narration; it does not replay every original attack effect/animation. Transported state is bounded by the existing 2048-character visual budget and is not persisted as a world resource.
 
 Optional graphical check: `python3 scripts/test_spectator.py` uses an isolated copy of `runtime/asd.sav` (or `PW_E2E_WORLD`). It runs a headless authority and two graphical clients, checking status icons, the Spectate option, HP/turn updates, local input isolation, leaving/rejoining, battle completion, PvP presentation using interaction copies, and source disconnect.
+
+## Player battles
+
+Face another player and interact, choose **Battle**, and wait for them to accept. Each player chooses a healthy Pokémon. **Fight** opens its moves; **Back** returns to the command screen without using a turn. A move locks in until both players act. **Forfeit** asks for confirmation and tells the other player what happened. A disconnect ends the match without changing either player's party.
 
 ## Item packs
 

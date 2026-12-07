@@ -2,8 +2,8 @@ package com.pkmngen.game;
 
 /** Dedicated entry point to the original island generator and shared building route metadata. */
 final class DedicatedWorld {
-    static DedicatedServer.Snapshot generate(String name, long seed) {
-        return OriginalWorldGenerator.generate(name, seed);
+    static DedicatedServer.Snapshot generate(String name, long seed, WorldSize size) {
+        return OriginalWorldGenerator.generate(name, seed, size);
     }
 
     static void addBuildingRoutes(LanCoop.WorldInfo world) {

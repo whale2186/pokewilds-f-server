@@ -41,6 +41,17 @@ public final class DedicatedAggressionTest {
             long deadline=System.nanoTime()+3_000_000_000L;while(host.peers().containsKey(first.id())&&System.nanoTime()<deadline)Thread.sleep(10);
             tick(host,ai);if(read(host).provokedBy!=null)throw new AssertionError("Disconnected provoker retained");
             world.dedicated=false;pose(host,host,64,0,-1,"{}");tick(host,ai);check(host,16,host.id(),"graphical host was excluded from pursuit");
+            String playerEdit = UUID.randomUUID().toString();
+            if (!host.transact(playerEdit, Collections.singletonMap("fixture:player-edit", 0L),
+                    Collections.singletonMap("fixture:player-edit", "saved"))) throw new AssertionError("Could not queue player edit");
+            long editDeadline = System.nanoTime() + 3_000_000_000L;
+            while (host.resource("fixture:player-edit") == null && System.nanoTime() < editDeadline) Thread.sleep(10);
+            ai.tick(host, 15, true);
+            long pursuitDeadline = System.nanoTime() + 3_000_000_000L;
+            while (read(host).data.position.x != 32 && System.nanoTime() < pursuitDeadline) Thread.sleep(10);
+            check(host,32,host.id(),"graphical pursuit stopped after a player edit");
+            LanSession.TransactionResult playerResult = host.takeTransactionResult(playerEdit);
+            if (playerResult == null || !playerResult.accepted) throw new AssertionError("Pursuit consumed the player edit result");
             set(host,KEY,creature("tauros",false,null,null));tick(host,ai);check(host,0,null,"de-aggroed Tauros chased");
             LanCoop.CreatureInfo fainted=read(host);fainted.data.hp=0;set(host,KEY,Json.gson.toJson(fainted));tick(host,ai);check(host,0,null,"fainted creature chased");
         }

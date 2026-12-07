@@ -160,7 +160,7 @@ class CycleDayNight extends Action {
                game.mapBatch.setColor(new Color(1.0F, 1.0F, 1.0F, 1.0F));
             }
 
-            if (game.type != Game.Type.CLIENT) {
+            if (game.type != Game.Type.CLIENT && (game.coop == null || !game.coop.isGuest())) {
                int numRocks = 0;
                ArrayList<Tile> tidalTiles = new ArrayList<>();
                int numTidalHoles = 0;
@@ -695,43 +695,45 @@ class CycleDayNight extends Action {
             animContainer.index = 0;
             this.countDownToCacturne = 200;
 
-            for (Tile tile : game.map.overworldTiles.values()) {
-               if (tile.name.equals("desert4")
-                  && tile.nameUpper.equals("")
-                  && Game.rand.nextInt(512) < 2
-                  && !game.cam.frustum.pointInFrustum(tile.position.x, tile.position.y - 32.0F, game.cam.position.z)
-                  && !game.cam
-                     .frustum
-                     .pointInFrustum(tile.position.x + tile.sprite.getWidth(), tile.position.y + tile.sprite.getHeight() + 64.0F, game.cam.position.z)
-                  && !game.cam.frustum.pointInFrustum(tile.position.x + tile.sprite.getWidth(), tile.position.y - 32.0F, game.cam.position.z)
-                  && !game.cam.frustum.pointInFrustum(tile.position.x, tile.position.y + tile.sprite.getHeight() + 64.0F, game.cam.position.z)) {
-                  Vector2 startPos = tile.position.cpy().add(-64.0F, -64.0F);
-                  startPos.x = (int)startPos.x - (int)startPos.x % 16;
-                  startPos.y = (int)startPos.y - (int)startPos.y % 16;
-                  Vector2 endPos = tile.position.cpy().add(64.0F, 64.0F);
-                  endPos.x = (int)endPos.x - (int)endPos.x % 16;
-                  endPos.y = (int)endPos.y - (int)endPos.y % 16;
-                  int numPlaced = 0;
-                  Vector2 currPos = new Vector2(startPos.x, startPos.y);
+            if (game.type != Game.Type.CLIENT && (game.coop == null || !game.coop.isGuest())) {
+               for (Tile tile : game.map.overworldTiles.values()) {
+                  if (tile.name.equals("desert4")
+                     && tile.nameUpper.equals("")
+                     && Game.rand.nextInt(512) < 2
+                     && !game.cam.frustum.pointInFrustum(tile.position.x, tile.position.y - 32.0F, game.cam.position.z)
+                     && !game.cam
+                        .frustum
+                        .pointInFrustum(tile.position.x + tile.sprite.getWidth(), tile.position.y + tile.sprite.getHeight() + 64.0F, game.cam.position.z)
+                     && !game.cam.frustum.pointInFrustum(tile.position.x + tile.sprite.getWidth(), tile.position.y - 32.0F, game.cam.position.z)
+                     && !game.cam.frustum.pointInFrustum(tile.position.x, tile.position.y + tile.sprite.getHeight() + 64.0F, game.cam.position.z)) {
+                     Vector2 startPos = tile.position.cpy().add(-64.0F, -64.0F);
+                     startPos.x = (int)startPos.x - (int)startPos.x % 16;
+                     startPos.y = (int)startPos.y - (int)startPos.y % 16;
+                     Vector2 endPos = tile.position.cpy().add(64.0F, 64.0F);
+                     endPos.x = (int)endPos.x - (int)endPos.x % 16;
+                     endPos.y = (int)endPos.y - (int)endPos.y % 16;
+                     int numPlaced = 0;
+                     Vector2 currPos = new Vector2(startPos.x, startPos.y);
 
-                  while (currPos.y < endPos.y) {
-                     Tile nextTile = game.map.overworldTiles.get(currPos);
-                     currPos.x += 16.0F;
-                     if (currPos.x > endPos.x) {
-                        currPos.x = startPos.x;
-                        currPos.y += 16.0F;
-                     }
+                     while (currPos.y < endPos.y) {
+                        Tile nextTile = game.map.overworldTiles.get(currPos);
+                        currPos.x += 16.0F;
+                        if (currPos.x > endPos.x) {
+                           currPos.x = startPos.x;
+                           currPos.y += 16.0F;
+                        }
 
-                     if (nextTile != null
-                        && nextTile.name.equals("desert4")
-                        && nextTile.nameUpper.equals("")
-                        && !nextTile.isSolid
-                        && !nextTile.isLedge
-                        && Game.rand.nextInt(256) < 32) {
-                        nextTile.nameUpper = "cactus2_cacturne";
-                        nextTile.init();
-                        if (++numPlaced > 4) {
-                           break;
+                        if (nextTile != null
+                           && nextTile.name.equals("desert4")
+                           && nextTile.nameUpper.equals("")
+                           && !nextTile.isSolid
+                           && !nextTile.isLedge
+                           && Game.rand.nextInt(256) < 32) {
+                           nextTile.nameUpper = "cactus2_cacturne";
+                           nextTile.init();
+                           if (++numPlaced > 4) {
+                              break;
+                           }
                         }
                      }
                   }
@@ -748,7 +750,7 @@ class CycleDayNight extends Action {
          }
       }
 
-      if (game.map.tiles == game.map.overworldTiles && game.map.timeOfDay.equals("night") && game.playerCanMove && !game.player.isNearCampfire) {
+      if ((game.coop == null || !game.coop.isGuest()) && game.map.tiles == game.map.overworldTiles && game.map.timeOfDay.equals("night") && game.playerCanMove && !game.player.isNearCampfire) {
          if (game.player.nearCacturne) {
             this.countDownToCacturne--;
             System.out.println(this.countDownToCacturne);
@@ -826,20 +828,13 @@ class CycleDayNight extends Action {
          }
       }
 
-      if (dayTimer == 5000 || dayTimer == 13000 || dayTimer == 18000) {
-         this.lowerTide = dayTimer == 5000 && fadeToNight;
-         this.lowerTide = this.lowerTide || dayTimer == 13000 && game.map.timeOfDay.equals("day");
+      if (TideCycle.transitionFrame(dayTimer)) {
+         this.lowerTide = TideCycle.lowAt(game.map.timeOfDay, dayTimer);
          System.out.println("lowerTide");
          System.out.println(this.lowerTide);
 
          for (Tile tile : game.map.overworldTiles.values()) {
             if (tile.name.contains("_tidal")) {
-               if (this.lowerTide) {
-                  tile.name = tile.name.replace("_tidalwater", "_tidaloff");
-               } else {
-                  tile.name = tile.name.replace("_tidaloff", "_tidalwater");
-               }
-
                this.tidalTiles.add(tile);
             }
          }
@@ -888,6 +883,7 @@ class CycleDayNight extends Action {
                System.out.println("done tidal.");
 
                for (Tile tile : this.tidalTiles) {
+                  tile.name = TideCycle.tileName(tile.name, this.lowerTide);
                   tile.init();
 
                   for (int i = 0; i < positions.length; i++) {
@@ -920,6 +916,9 @@ class CycleDayNight extends Action {
          boolean nearPlayer = false;
 
          for (Tile tile : new ArrayList<>(this.changeThese)) {
+            // Publish the terrain name and change its local gameplay flags together.
+            // A graphical guest must not see wet sand while the host still sees land.
+            tile.name = TideCycle.tileName(tile.name, this.lowerTide);
             tile.init();
 
             for (int i = 0; i < positions.length; i++) {
@@ -928,9 +927,14 @@ class CycleDayNight extends Action {
                   if (this.lowerTide) {
                      game.map.coastify(nextTile, game.map.overworldTiles, true);
                   } else {
-                     nextTile.name = nextTile.name.replace("tidalwater", "tidaloff");
+                     boolean hadTidalWater = nextTile.name.contains("tidalwater");
+                     if (hadTidalWater) {
+                        nextTile.name = nextTile.name.replace("tidalwater", "tidaloff");
+                     }
                      game.map.coastify(nextTile, game.map.overworldTiles, true);
-                     nextTile.name = nextTile.name.replace("tidaloff", "tidalwater");
+                     if (hadTidalWater) {
+                        nextTile.name = nextTile.name.replace("tidaloff", "tidalwater");
+                     }
                   }
                }
             }

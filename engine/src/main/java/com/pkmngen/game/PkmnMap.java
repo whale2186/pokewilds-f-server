@@ -1412,26 +1412,7 @@ public class PkmnMap {
             }
 
             Route tempRoute = loadedRoutes.get(tileData.routeBelongsTo);
-            if (tileData.tileNameUpper.equals("house5_middle1_right1")) {
-               tileData.tileNameUpper = "house5_right1";
-            }
-
-            if (tileData.tileNameUpper.equals("house5_middle1_left1")) {
-               tileData.tileNameUpper = "house5_left1";
-            }
-
-            if (tileData.tileNameUpper.equals("house5_middle1_middle1")) {
-               tileData.tileNameUpper = "house5_middle1";
-            }
-
-            if (tileData.tileName.equals("ledge1_corner_bl")) {
-               tileData.tileName = "green1";
-               tileData.tileNameUpper = "ledges3_NE";
-            } else if (tileData.tileName.equals("ledge1_corner_br")) {
-               tileData.tileName = "green1";
-               tileData.tileNameUpper = "ledges3_NW";
-            }
-
+            WorldTerrain.normalizeOverworld(tileData);
             Tile newTile = Tile.get(tileData, tempRoute);
             this.overworldTiles.put(tileData.pos.cpy(), newTile);
             if (newTile.items != null && newTile.items.containsKey("trapinch")) {
@@ -1501,21 +1482,7 @@ public class PkmnMap {
             game.insertAction(pokemon.new Standing());
          }
 
-         for (Tile tile : this.overworldTiles.values()) {
-            this.coastify(tile, this.overworldTiles, true);
-            if (tile.name.contains("_lower")) {
-               tile.name = tile.name.split("_")[1];
-               tile.init();
-            }
-
-            if (tile.name.contains("bridge")) {
-               Tile down = this.overworldTiles.get(tile.position.cpy().add(0.0F, -16.0F));
-               if (down != null && (down.name.contains("water") || down.name.contains("_tidal") || down.name.contains("lava"))) {
-                  down.belowBridge = true;
-                  down.isSolid = true;
-               }
-            }
-         }
+         WorldTerrain.finishOverworld(this);
 
          Network.PlayerSpawnLocationData spawnLocData = Save.readDataIfPresent(
             this.id + ".sav/spawn" + game.player.network.id + this.currMapId, Network.PlayerSpawnLocationData.class

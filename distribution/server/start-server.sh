@@ -11,4 +11,5 @@ RUNTIME="${PW_RUNTIME:-$ROOT/runtime}"
 mkdir -p "$RUNTIME"
 RUNTIME="$(cd "$RUNTIME" && pwd)"
 cd "$RUNTIME"
-exec "$JAVA" -Xmx2g -Djava.awt.headless=true -cp "$ENGINE:$DEPS" com.pkmngen.game.DedicatedServer "${1:-shared}" "${2:-54555}"
+if [[ $# == 0 || $1 == --* ]]; then set -- shared "$@"; fi
+exec "$JAVA" -Xmx2g -Djava.awt.headless=true -cp "$ENGINE:$DEPS" com.pkmngen.game.DedicatedServer "$@"

@@ -3780,7 +3780,7 @@ public class Battle {
             System.out.println(this.name);
 
             try {
-               FileHandle file = Gdx.files.internal("attacks/" + this.name + "/metadata.out");
+               FileHandle file = Game.checkForMods("attacks/" + this.name + "/metadata.out");
                Reader reader = file.reader();
                BufferedReader br = new BufferedReader(reader);
 
@@ -3812,7 +3812,7 @@ public class Battle {
             int i = 0;
 
             while (true) {
-               FileHandle filehandle = Gdx.files.internal("attacks/" + this.name + "/output/frame-" + String.format(Locale.ROOT, "%03d", i) + ".png");
+               FileHandle filehandle = Game.checkForMods("attacks/" + this.name + "/output/frame-" + String.format(Locale.ROOT, "%03d", i) + ".png");
                if (!filehandle.exists()) {
                   break;
                }
@@ -3856,7 +3856,7 @@ public class Battle {
          }
 
          game.uiBatch.setTransformMatrix(new Matrix4(new Vector3(0.0F, 0.0F, 0.0F), new Quaternion(), new Vector3(1.0F, 1.0F, 1.0F)));
-         FileHandle filehandle = Gdx.files.internal("attacks/" + this.name + "/output/frame-" + String.format(Locale.ROOT, "%03d", this.frameNum) + ".png");
+         FileHandle filehandle = Game.checkForMods("attacks/" + this.name + "/output/frame-" + String.format(Locale.ROOT, "%03d", this.frameNum) + ".png");
          if (!filehandle.exists()) {
             if (this.drawTexture != null) {
                this.drawTexture.dispose();

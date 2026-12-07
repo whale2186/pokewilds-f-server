@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.0
+
+Android and Android TV client, Linux updaters, and LAN protocol 2. Dedicated servers simulate breeding and tides and can generate small or medium islands. Fix multiplayer reflections, dropped Pokémon ownership, and save on exit.
+
 ## v0.1.4 — Breeding, habitat, and navigation fixes
 
 Fix Pokémon breeding and egg appearance: resolve egg group matching for single egg group Pokémon and Ditto (`EGG_NONE` no longer resets compatibility), fix `nearbyEggs` miscounting adult Pokémon, add standing egg placement for enclosed pens, and ensure multiplayer egg animation and authority sync.

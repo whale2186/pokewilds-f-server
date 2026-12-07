@@ -1,7 +1,6 @@
 package com.pkmngen.game;
 
 import com.badlogic.gdx.*;
-import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Files;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.math.Vector2;
@@ -14,10 +13,12 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /** Runs the local generator with CPU pixmaps and a no-op GPU; no window or display is needed. */
 final class OriginalWorldGenerator {
-    static DedicatedServer.Snapshot generate(String name, long seed) {
+    static DedicatedServer.Snapshot generate(String name, long seed, WorldSize size) {
         GdxNativesLoader.load();
         BlockingQueue<Runnable> queue = new LinkedBlockingQueue<>();
-        Gdx.files = new Lwjgl3Files();
+        try {
+            Gdx.files = (Files) Class.forName("com.badlogic.gdx.backends.lwjgl3.Lwjgl3Files").getConstructor().newInstance();
+        } catch (Throwable ignored) {}
         Gdx.gl = Gdx.gl20 = proxy(GL20.class, (method, args) -> {
             if (method.equals("glGetString")) return "";
             if (method.equals("glGenTexture")) return 1;
@@ -36,7 +37,7 @@ final class OriginalWorldGenerator {
         AtomicReference<GenIsland1> generated = new AtomicReference<>();
         AtomicReference<Throwable> failure = new AtomicReference<>();
         Thread worker = new Thread(() -> {
-            try { generated.set(new GenIsland1(game, new Vector2(), 30000)); }
+            try { generated.set(new GenIsland1(game, new Vector2(), size.radius)); }
             catch (Throwable error) { failure.set(error); }
         }, "original-island-generator");
         worker.start();

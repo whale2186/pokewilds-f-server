@@ -19,6 +19,9 @@ public final class LanMetadataTest {
         value=valid(); value.spawn.x=Float.NaN; reject(value);
         value=valid(); value.topRight.x=Float.POSITIVE_INFINITY; reject(value);
         value=valid(); value.topRight.x=30000; reject(value);
+        // An elongated generated island can exceed 16384 in one dimension without enlarging the minimap budget.
+        value=valid(); value.bottomLeft.set(-9376,-4096); value.topRight.set(9376,4096); LanCoop.validateWorld(value);
+        value=valid(); value.bottomLeft.set(-9376,-9376); value.topRight.set(9376,9376); reject(value);
         value=valid(); value.interiorIndex=1000000; reject(value);
         value=valid(); value.mapId="../world"; reject(value);
         com.pkmngen.game.multiplayer.LanSession.Pose actor = new com.pkmngen.game.multiplayer.LanSession.Pose(
