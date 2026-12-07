@@ -1,0 +1,1805 @@
+{
+  "schema": 1,
+  "kind": "server",
+  "platform": "linux-x64",
+  "version": "v1.0.0",
+  "protocol": 2,
+  "launch": "start-server.sh",
+  "bundle": "launcher-server-linux-x64-files.bin",
+  "files": {
+    "CREDITS.md": {
+      "offset": 0,
+      "size": 41248,
+      "sha256": "dab7aefced65dc2cd61ca6b05bfcd2dd96456b5900a2438d29d4eed3a4569656",
+      "mode": 420
+    },
+    "README.md": {
+      "offset": 41248,
+      "size": 5735,
+      "sha256": "9834290b4f766d7939b1a3e300d52b115a8e95aa423d0232499b05da390dbba5",
+      "mode": 420
+    },
+    "START-HERE.txt": {
+      "offset": 46983,
+      "size": 251,
+      "sha256": "212618cd73485382bc906f4235a540e83395cff032d71b5eb73575ae90ace32f",
+      "mode": 420
+    },
+    "THIRD-PARTY-NOTICES.md": {
+      "offset": 47234,
+      "size": 1286,
+      "sha256": "a23827f74b38cf2d6b9fc29a0006e37c546ebf44b1b665303c07ee90c4f293bc",
+      "mode": 420
+    },
+    "docs/MULTIPLAYER.md": {
+      "offset": 48520,
+      "size": 23658,
+      "sha256": "725f79efd90ad66dd2fc1152b95e3692088dbd4f0e9d5a0c98bfaf93c298bfa4",
+      "mode": 420
+    },
+    "docs/screenshots/multiplayer.png": {
+      "offset": 72178,
+      "size": 74472,
+      "sha256": "9298bc3d93d1178a12ec9311adcaa033d8338c4349ff6fff256daeecb78d9f24",
+      "mode": 420
+    },
+    "jre/NOTICE": {
+      "offset": 146650,
+      "size": 2400,
+      "sha256": "c02756bcd9fa8191bf0fda4451bc018414dd44ee35bf09922c24377a475e4b5a",
+      "mode": 420
+    },
+    "jre/bin/jaotc": {
+      "offset": 149050,
+      "size": 12904,
+      "sha256": "077eb8fadc6f4dcdfa0dc4e66ad7380067ed14aa01afa9757ac79214eb641147",
+      "mode": 493
+    },
+    "jre/bin/java": {
+      "offset": 161954,
+      "size": 12768,
+      "sha256": "fc4c7fbe8b539370e4c435da65e562ad1c09e833a1767b0455249406ec1ca762",
+      "mode": 493
+    },
+    "jre/bin/jfr": {
+      "offset": 174722,
+      "size": 12784,
+      "sha256": "b5d13668da74b5e50240166a08956946c901977a4fcac520def5f1fed20b07d8",
+      "mode": 493
+    },
+    "jre/bin/jjs": {
+      "offset": 187506,
+      "size": 12816,
+      "sha256": "2eebe42521e92549e78931889dfa081ebbfd5e54cc3ed78b6ac8bd62331907f3",
+      "mode": 493
+    },
+    "jre/bin/jrunscript": {
+      "offset": 200322,
+      "size": 12824,
+      "sha256": "d5d8d67fd72d962ee8933050bbf51f5d78e9666437f88633043c164cd2e7434f",
+      "mode": 493
+    },
+    "jre/bin/keytool": {
+      "offset": 213146,
+      "size": 12784,
+      "sha256": "474742a17a9b9dc04ecc3f4496c6a89ce5192fb4fee332c9de3c5fac51c42cc1",
+      "mode": 493
+    },
+    "jre/bin/pack200": {
+      "offset": 225930,
+      "size": 12784,
+      "sha256": "f3b99af28e86fcd2b14701b39e871e5592a20ba112da57a2d6df5093fe2ac759",
+      "mode": 493
+    },
+    "jre/bin/rmid": {
+      "offset": 238714,
+      "size": 12784,
+      "sha256": "14867bac2356a08a44d234a56a582c4306d69b99cee8aa578cf5bbcb7fc19a02",
+      "mode": 493
+    },
+    "jre/bin/rmiregistry": {
+      "offset": 251498,
+      "size": 12792,
+      "sha256": "46e4509aba9c9b9360c4928d5f9fdf0a2a1216e80bb513ab7f334663d70852fc",
+      "mode": 493
+    },
+    "jre/bin/unpack200": {
+      "offset": 264290,
+      "size": 191232,
+      "sha256": "8666ca58cb5722cf0f36a3a5b1b7b435af5edfd284a56d20ed0d504388b0d2b1",
+      "mode": 493
+    },
+    "jre/conf/logging.properties": {
+      "offset": 455522,
+      "size": 2731,
+      "sha256": "0b1694de493964ba46593003e5ce0a5e5f8724355cb33cc1bc415f9bdf9b09ac",
+      "mode": 420
+    },
+    "jre/conf/management/jmxremote.access": {
+      "offset": 458253,
+      "size": 3997,
+      "sha256": "0c25d26ee212ca1e8c33f67c3c460d43fe849c3a1d23dbe341148517602b280c",
+      "mode": 420
+    },
+    "jre/conf/management/jmxremote.password.template": {
+      "offset": 462250,
+      "size": 5690,
+      "sha256": "0273b6a6b9e20e6ce54c5aee70164028e0395063b2b7d39060a40b6495543dbf",
+      "mode": 420
+    },
+    "jre/conf/management/management.properties": {
+      "offset": 467940,
+      "size": 14292,
+      "sha256": "50bcb62e166b21be87a5ab2c5180ed73c84c1c55d56bb09362573715d61d8662",
+      "mode": 420
+    },
+    "jre/conf/net.properties": {
+      "offset": 482232,
+      "size": 7206,
+      "sha256": "ddf44a395b2f7c6736f83b91f89f4c3ea7054b6732635d7b2758fd875ad9feab",
+      "mode": 420
+    },
+    "jre/conf/security/java.policy": {
+      "offset": 489438,
+      "size": 2293,
+      "sha256": "1224c11b69032c80e1493416641c82a37e558913a41f959f83ab2f96f097d6c0",
+      "mode": 420
+    },
+    "jre/conf/security/java.security": {
+      "offset": 491731,
+      "size": 63608,
+      "sha256": "e4c18115723220f54843880d5b5f6a29b4083b50e7ebb6c8f6dc6310b1234e7d",
+      "mode": 420
+    },
+    "jre/conf/security/policy/README.txt": {
+      "offset": 555339,
+      "size": 2390,
+      "sha256": "6da0747334b0fea7592fd92614b2bbc8b126535e129b1fee483774d914e98eb5",
+      "mode": 420
+    },
+    "jre/conf/security/policy/limited/default_US_export.policy": {
+      "offset": 557729,
+      "size": 146,
+      "sha256": "758b930a526fc670ab7537f8c26321527050a31f5f42149a2dda623c56a0a1a9",
+      "mode": 420
+    },
+    "jre/conf/security/policy/limited/default_local.policy": {
+      "offset": 557875,
+      "size": 647,
+      "sha256": "2b2627548e61316150d47ffc3e6cad465ca05b3cccd4785eb7d21aa7baa0f441",
+      "mode": 420
+    },
+    "jre/conf/security/policy/limited/exempt_local.policy": {
+      "offset": 558522,
+      "size": 566,
+      "sha256": "8c3d7648abcd95a272ce12db870082937f4d7f6878d730d83cb7fbb31eb8b2c9",
+      "mode": 420
+    },
+    "jre/conf/security/policy/unlimited/default_US_export.policy": {
+      "offset": 559088,
+      "size": 146,
+      "sha256": "758b930a526fc670ab7537f8c26321527050a31f5f42149a2dda623c56a0a1a9",
+      "mode": 420
+    },
+    "jre/conf/security/policy/unlimited/default_local.policy": {
+      "offset": 559234,
+      "size": 193,
+      "sha256": "8d8a318e6d90dfd7e26612d2b6385aa704f686ca6134c551f8928418d92b851a",
+      "mode": 420
+    },
+    "jre/conf/sound.properties": {
+      "offset": 559427,
+      "size": 1210,
+      "sha256": "299c2360b6155eb28990ec49cd21753f97e43442fe8fab03e04f3e213df43a66",
+      "mode": 420
+    },
+    "jre/legal/java.base/ADDITIONAL_LICENSE_INFO": {
+      "offset": 560637,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.base/ASSEMBLY_EXCEPTION": {
+      "offset": 562751,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.base/LICENSE": {
+      "offset": 564273,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.base/aes.md": {
+      "offset": 583547,
+      "size": 1444,
+      "sha256": "45c6d4da48325edfbff3dcf71c704e504c057904435ed23c6d57046d551eb69d",
+      "mode": 420
+    },
+    "jre/legal/java.base/asm.md": {
+      "offset": 584991,
+      "size": 1582,
+      "sha256": "a2b58c7fdba022b67a694f56c38157e29d1dfe8e45394b6f74e33d905a5f019c",
+      "mode": 420
+    },
+    "jre/legal/java.base/c-libutl.md": {
+      "offset": 586573,
+      "size": 1556,
+      "sha256": "bef40679922d6fdfb7e4ddb223ad6722300f6054ba737bbf6188d60fcec517f9",
+      "mode": 420
+    },
+    "jre/legal/java.base/cldr.md": {
+      "offset": 588129,
+      "size": 2926,
+      "sha256": "8c9852c0fb411a812383a31e481fe7d1440ec18698681657f0c1fd5c7b5d866c",
+      "mode": 420
+    },
+    "jre/legal/java.base/icu.md": {
+      "offset": 591055,
+      "size": 2930,
+      "sha256": "8ec7dfc03761f581c0dde060b794bda2c657a9db708abaaf05be48e1889b4674",
+      "mode": 420
+    },
+    "jre/legal/java.base/public_suffix.md": {
+      "offset": 593985,
+      "size": 17785,
+      "sha256": "bc9cd63f7f84684ffd265b3b30ab337c4df39e6550256a604f6b75a51ce1a828",
+      "mode": 420
+    },
+    "jre/legal/java.base/siphash.md": {
+      "offset": 611770,
+      "size": 8256,
+      "sha256": "5a792b5a74ad2a5f3d6a7ad8b7a841116e58a772c18bc6e392320a365b222c76",
+      "mode": 420
+    },
+    "jre/legal/java.base/unicode.md": {
+      "offset": 620026,
+      "size": 2957,
+      "sha256": "b94ac2343c91586806eac816d26407f0c1e3d75abe3dfe6ee19e767542f63824",
+      "mode": 420
+    },
+    "jre/legal/java.base/zlib.md": {
+      "offset": 622983,
+      "size": 1010,
+      "sha256": "c9c70c36a1f0325e8788771906202d42ba6ab4205caca44ec0f665707e83226b",
+      "mode": 420
+    },
+    "jre/legal/java.compiler/ADDITIONAL_LICENSE_INFO": {
+      "offset": 623993,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.compiler/ASSEMBLY_EXCEPTION": {
+      "offset": 626107,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.compiler/LICENSE": {
+      "offset": 627629,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.datatransfer/ADDITIONAL_LICENSE_INFO": {
+      "offset": 646903,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.datatransfer/ASSEMBLY_EXCEPTION": {
+      "offset": 649017,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.datatransfer/LICENSE": {
+      "offset": 650539,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.desktop/ADDITIONAL_LICENSE_INFO": {
+      "offset": 669813,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.desktop/ASSEMBLY_EXCEPTION": {
+      "offset": 671927,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.desktop/LICENSE": {
+      "offset": 673449,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.desktop/colorimaging.md": {
+      "offset": 692723,
+      "size": 167,
+      "sha256": "04d61e3e8e71dd452ebe52008af5378d9f6640d14578aeb515dc5375973b0189",
+      "mode": 420
+    },
+    "jre/legal/java.desktop/freetype.md": {
+      "offset": 692890,
+      "size": 30465,
+      "sha256": "553e804baecb7de7129d77c7259a6b70037d1893f1c600b41b35201695fb7758",
+      "mode": 420
+    },
+    "jre/legal/java.desktop/giflib.md": {
+      "offset": 723355,
+      "size": 1689,
+      "sha256": "206aab89ec75968e48a6a1ed6df7d8b9bfb7aea12cbe4c9345d93e5d97460a25",
+      "mode": 420
+    },
+    "jre/legal/java.desktop/harfbuzz.md": {
+      "offset": 725044,
+      "size": 3628,
+      "sha256": "9050c60ce9a0c2b212e746bf5b3eb8ccb064d2c41a77ac7b681b3a6eb22cc304",
+      "mode": 420
+    },
+    "jre/legal/java.desktop/jpeg.md": {
+      "offset": 728672,
+      "size": 3997,
+      "sha256": "5df42c1063bf600f9f499d99684a06558b4263259ab8f062748d549df25d78b0",
+      "mode": 420
+    },
+    "jre/legal/java.desktop/lcms.md": {
+      "offset": 732669,
+      "size": 2654,
+      "sha256": "843f9f6fa9c3f8109fcf4d5fe74caf7f2ae8e9bcd92238e4aff2d428c932b24b",
+      "mode": 420
+    },
+    "jre/legal/java.desktop/libpng.md": {
+      "offset": 735323,
+      "size": 7519,
+      "sha256": "f73afb394792f3aeecd959e89487603677a430e56b44eba596d8b572accfd540",
+      "mode": 420
+    },
+    "jre/legal/java.desktop/mesa3d.md": {
+      "offset": 742842,
+      "size": 5732,
+      "sha256": "63f4e6f75caebbccb95d903fb43e46ac7111b3624d0a34f146b276d7d9e7b152",
+      "mode": 420
+    },
+    "jre/legal/java.desktop/xwd.md": {
+      "offset": 748574,
+      "size": 1348,
+      "sha256": "1d4ffa93c87f35084b02a7aa90a21084b4019db4fe1003c2e5ce775b4a384f59",
+      "mode": 420
+    },
+    "jre/legal/java.instrument/ADDITIONAL_LICENSE_INFO": {
+      "offset": 749922,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.instrument/ASSEMBLY_EXCEPTION": {
+      "offset": 752036,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.instrument/LICENSE": {
+      "offset": 753558,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.logging/ADDITIONAL_LICENSE_INFO": {
+      "offset": 772832,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.logging/ASSEMBLY_EXCEPTION": {
+      "offset": 774946,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.logging/LICENSE": {
+      "offset": 776468,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.management/ADDITIONAL_LICENSE_INFO": {
+      "offset": 795742,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.management/ASSEMBLY_EXCEPTION": {
+      "offset": 797856,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.management/LICENSE": {
+      "offset": 799378,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.management.rmi/ADDITIONAL_LICENSE_INFO": {
+      "offset": 818652,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.management.rmi/ASSEMBLY_EXCEPTION": {
+      "offset": 820766,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.management.rmi/LICENSE": {
+      "offset": 822288,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.naming/ADDITIONAL_LICENSE_INFO": {
+      "offset": 841562,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.naming/ASSEMBLY_EXCEPTION": {
+      "offset": 843676,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.naming/LICENSE": {
+      "offset": 845198,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.net.http/ADDITIONAL_LICENSE_INFO": {
+      "offset": 864472,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.net.http/ASSEMBLY_EXCEPTION": {
+      "offset": 866586,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.net.http/LICENSE": {
+      "offset": 868108,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.prefs/ADDITIONAL_LICENSE_INFO": {
+      "offset": 887382,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.prefs/ASSEMBLY_EXCEPTION": {
+      "offset": 889496,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.prefs/LICENSE": {
+      "offset": 891018,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.rmi/ADDITIONAL_LICENSE_INFO": {
+      "offset": 910292,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.rmi/ASSEMBLY_EXCEPTION": {
+      "offset": 912406,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.rmi/LICENSE": {
+      "offset": 913928,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.scripting/ADDITIONAL_LICENSE_INFO": {
+      "offset": 933202,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.scripting/ASSEMBLY_EXCEPTION": {
+      "offset": 935316,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.scripting/LICENSE": {
+      "offset": 936838,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.se/ADDITIONAL_LICENSE_INFO": {
+      "offset": 956112,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.se/ASSEMBLY_EXCEPTION": {
+      "offset": 958226,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.se/LICENSE": {
+      "offset": 959748,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.security.jgss/ADDITIONAL_LICENSE_INFO": {
+      "offset": 979022,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.security.jgss/ASSEMBLY_EXCEPTION": {
+      "offset": 981136,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.security.jgss/LICENSE": {
+      "offset": 982658,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.security.sasl/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1001932,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.security.sasl/ASSEMBLY_EXCEPTION": {
+      "offset": 1004046,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.security.sasl/LICENSE": {
+      "offset": 1005568,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.smartcardio/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1024842,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.smartcardio/ASSEMBLY_EXCEPTION": {
+      "offset": 1026956,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.smartcardio/LICENSE": {
+      "offset": 1028478,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.smartcardio/pcsclite.md": {
+      "offset": 1047752,
+      "size": 1863,
+      "sha256": "6001f12962cb8be52c2d0cccfce7f0f78fdcf493a45edf326e02445db1716641",
+      "mode": 420
+    },
+    "jre/legal/java.sql/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1049615,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.sql/ASSEMBLY_EXCEPTION": {
+      "offset": 1051729,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.sql/LICENSE": {
+      "offset": 1053251,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.sql.rowset/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1072525,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.sql.rowset/ASSEMBLY_EXCEPTION": {
+      "offset": 1074639,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.sql.rowset/LICENSE": {
+      "offset": 1076161,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.transaction.xa/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1095435,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.transaction.xa/ASSEMBLY_EXCEPTION": {
+      "offset": 1097549,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.transaction.xa/LICENSE": {
+      "offset": 1099071,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.xml/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1118345,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.xml/ASSEMBLY_EXCEPTION": {
+      "offset": 1120459,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.xml/LICENSE": {
+      "offset": 1121981,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.xml/bcel.md": {
+      "offset": 1141255,
+      "size": 11195,
+      "sha256": "853a1e7ce397bb10de0e2b3bde0844bcc651f17d983decd07d2d003c0304c311",
+      "mode": 420
+    },
+    "jre/legal/java.xml/dom.md": {
+      "offset": 1152450,
+      "size": 3761,
+      "sha256": "6686e8877667584a3a7c07344baadca1a03e29f677162d87c3c0811e990d1148",
+      "mode": 420
+    },
+    "jre/legal/java.xml/jcup.md": {
+      "offset": 1156211,
+      "size": 1448,
+      "sha256": "8d5dcfdf50455a3c34c753a98f21e953248af200415a9084e3f102cb6c43b8bf",
+      "mode": 420
+    },
+    "jre/legal/java.xml/xalan.md": {
+      "offset": 1157659,
+      "size": 13494,
+      "sha256": "ea67226be5cfe19c7e79725c2c24a16676323264d69f9747c528de0b44541b03",
+      "mode": 420
+    },
+    "jre/legal/java.xml/xerces.md": {
+      "offset": 1171153,
+      "size": 11852,
+      "sha256": "472224f99de833f4f4c19f2f8a0317f22114e1c641f5d77ffa3a4280a1b80176",
+      "mode": 420
+    },
+    "jre/legal/java.xml.crypto/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1183005,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/java.xml.crypto/ASSEMBLY_EXCEPTION": {
+      "offset": 1185119,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/java.xml.crypto/LICENSE": {
+      "offset": 1186641,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/java.xml.crypto/santuario.md": {
+      "offset": 1205915,
+      "size": 11499,
+      "sha256": "b7764b61731d4ee9567b090f34d02237afcfb0377e5d1136c7ad3ef345cc4937",
+      "mode": 420
+    },
+    "jre/legal/jdk.accessibility/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1217414,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.accessibility/ASSEMBLY_EXCEPTION": {
+      "offset": 1219528,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.accessibility/LICENSE": {
+      "offset": 1221050,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.aot/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1240324,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.aot/ASSEMBLY_EXCEPTION": {
+      "offset": 1242438,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.aot/LICENSE": {
+      "offset": 1243960,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.charsets/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1263234,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.charsets/ASSEMBLY_EXCEPTION": {
+      "offset": 1265348,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.charsets/LICENSE": {
+      "offset": 1266870,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.crypto.cryptoki/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1286144,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.crypto.cryptoki/ASSEMBLY_EXCEPTION": {
+      "offset": 1288258,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.crypto.cryptoki/LICENSE": {
+      "offset": 1289780,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.crypto.cryptoki/pkcs11cryptotoken.md": {
+      "offset": 1309054,
+      "size": 4095,
+      "sha256": "1f36ff1342a581142c858f90064e20633d43529ac82adb85345bd902a14e18b2",
+      "mode": 420
+    },
+    "jre/legal/jdk.crypto.cryptoki/pkcs11wrapper.md": {
+      "offset": 1313149,
+      "size": 2131,
+      "sha256": "371974b1fca3744a3892c7ee1fcc593b8b4281fc218f4cafd2f709e9df5fd81d",
+      "mode": 420
+    },
+    "jre/legal/jdk.crypto.ec/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1315280,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.crypto.ec/ASSEMBLY_EXCEPTION": {
+      "offset": 1317394,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.crypto.ec/LICENSE": {
+      "offset": 1318916,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.crypto.ec/ecc.md": {
+      "offset": 1338190,
+      "size": 29220,
+      "sha256": "3a804b110161cf6103e1ab8ca2674f7736bb2977dd5c91ebbe7a25d742ca38dc",
+      "mode": 420
+    },
+    "jre/legal/jdk.dynalink/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1367410,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.dynalink/ASSEMBLY_EXCEPTION": {
+      "offset": 1369524,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.dynalink/LICENSE": {
+      "offset": 1371046,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.dynalink/dynalink.md": {
+      "offset": 1390320,
+      "size": 1502,
+      "sha256": "17312591cabee3ef6c34ed8897d92e4e361ba9cea41ec00dcd61a322a8fc2cdb",
+      "mode": 420
+    },
+    "jre/legal/jdk.httpserver/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1391822,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.httpserver/ASSEMBLY_EXCEPTION": {
+      "offset": 1393936,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.httpserver/LICENSE": {
+      "offset": 1395458,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.internal.ed/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1414732,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.internal.ed/ASSEMBLY_EXCEPTION": {
+      "offset": 1416846,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.internal.ed/LICENSE": {
+      "offset": 1418368,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.internal.le/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1437642,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.internal.le/ASSEMBLY_EXCEPTION": {
+      "offset": 1439756,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.internal.le/LICENSE": {
+      "offset": 1441278,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.internal.le/jline.md": {
+      "offset": 1460552,
+      "size": 1579,
+      "sha256": "a6fb63a226b77b03cbd7559cce6cdc3e1ea8563af960b1dce2330c8e1dce1abf",
+      "mode": 420
+    },
+    "jre/legal/jdk.internal.vm.ci/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1462131,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.internal.vm.ci/ASSEMBLY_EXCEPTION": {
+      "offset": 1464245,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.internal.vm.ci/LICENSE": {
+      "offset": 1465767,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.internal.vm.compiler/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1485041,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.internal.vm.compiler/ASSEMBLY_EXCEPTION": {
+      "offset": 1487155,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.internal.vm.compiler/LICENSE": {
+      "offset": 1488677,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.internal.vm.compiler.management/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1507951,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.internal.vm.compiler.management/ASSEMBLY_EXCEPTION": {
+      "offset": 1510065,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.internal.vm.compiler.management/LICENSE": {
+      "offset": 1511587,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.jdwp.agent/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1530861,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.jdwp.agent/ASSEMBLY_EXCEPTION": {
+      "offset": 1532975,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.jdwp.agent/LICENSE": {
+      "offset": 1534497,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.jfr/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1553771,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.jfr/ASSEMBLY_EXCEPTION": {
+      "offset": 1555885,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.jfr/LICENSE": {
+      "offset": 1557407,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.jsobject/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1576681,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.jsobject/ASSEMBLY_EXCEPTION": {
+      "offset": 1578795,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.jsobject/LICENSE": {
+      "offset": 1580317,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.localedata/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1599591,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.localedata/ASSEMBLY_EXCEPTION": {
+      "offset": 1601705,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.localedata/LICENSE": {
+      "offset": 1603227,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.localedata/cldr.md": {
+      "offset": 1622501,
+      "size": 2926,
+      "sha256": "8c9852c0fb411a812383a31e481fe7d1440ec18698681657f0c1fd5c7b5d866c",
+      "mode": 420
+    },
+    "jre/legal/jdk.localedata/thaidict.md": {
+      "offset": 1625427,
+      "size": 1346,
+      "sha256": "c326144a2351c9608fa708b5d7d3c5a3da03e82b66479b128e9db4969539824a",
+      "mode": 420
+    },
+    "jre/legal/jdk.management/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1626773,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.management/ASSEMBLY_EXCEPTION": {
+      "offset": 1628887,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.management/LICENSE": {
+      "offset": 1630409,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.management.agent/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1649683,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.management.agent/ASSEMBLY_EXCEPTION": {
+      "offset": 1651797,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.management.agent/LICENSE": {
+      "offset": 1653319,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.management.jfr/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1672593,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.management.jfr/ASSEMBLY_EXCEPTION": {
+      "offset": 1674707,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.management.jfr/LICENSE": {
+      "offset": 1676229,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.naming.dns/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1695503,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.naming.dns/ASSEMBLY_EXCEPTION": {
+      "offset": 1697617,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.naming.dns/LICENSE": {
+      "offset": 1699139,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.naming.ldap/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1718413,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.naming.ldap/ASSEMBLY_EXCEPTION": {
+      "offset": 1720527,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.naming.ldap/LICENSE": {
+      "offset": 1722049,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.naming.rmi/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1741323,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.naming.rmi/ASSEMBLY_EXCEPTION": {
+      "offset": 1743437,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.naming.rmi/LICENSE": {
+      "offset": 1744959,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.net/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1764233,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.net/ASSEMBLY_EXCEPTION": {
+      "offset": 1766347,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.net/LICENSE": {
+      "offset": 1767869,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.pack/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1787143,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.pack/ASSEMBLY_EXCEPTION": {
+      "offset": 1789257,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.pack/LICENSE": {
+      "offset": 1790779,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.scripting.nashorn/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1810053,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.scripting.nashorn/ASSEMBLY_EXCEPTION": {
+      "offset": 1812167,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.scripting.nashorn/LICENSE": {
+      "offset": 1813689,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.scripting.nashorn/double-conversion.md": {
+      "offset": 1832963,
+      "size": 1641,
+      "sha256": "7e38e2a81bf398721e734620086ac0db55cd369e51b7ee7357f0f8bf746f343c",
+      "mode": 420
+    },
+    "jre/legal/jdk.scripting.nashorn/joni.md": {
+      "offset": 1834604,
+      "size": 1108,
+      "sha256": "42af97be383c0d60d0104b6385fad7525280eeae3b63a6be34f494f9a5e9b21b",
+      "mode": 420
+    },
+    "jre/legal/jdk.scripting.nashorn.shell/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1835712,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.scripting.nashorn.shell/ASSEMBLY_EXCEPTION": {
+      "offset": 1837826,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.scripting.nashorn.shell/LICENSE": {
+      "offset": 1839348,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.sctp/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1858622,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.sctp/ASSEMBLY_EXCEPTION": {
+      "offset": 1860736,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.sctp/LICENSE": {
+      "offset": 1862258,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.security.auth/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1881532,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.security.auth/ASSEMBLY_EXCEPTION": {
+      "offset": 1883646,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.security.auth/LICENSE": {
+      "offset": 1885168,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.security.jgss/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1904442,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.security.jgss/ASSEMBLY_EXCEPTION": {
+      "offset": 1906556,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.security.jgss/LICENSE": {
+      "offset": 1908078,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.unsupported/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1927352,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.unsupported/ASSEMBLY_EXCEPTION": {
+      "offset": 1929466,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.unsupported/LICENSE": {
+      "offset": 1930988,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.xml.dom/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1950262,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.xml.dom/ASSEMBLY_EXCEPTION": {
+      "offset": 1952376,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.xml.dom/LICENSE": {
+      "offset": 1953898,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/legal/jdk.zipfs/ADDITIONAL_LICENSE_INFO": {
+      "offset": 1973172,
+      "size": 2114,
+      "sha256": "a69bce275ba7a3570af6579cb0f55682cd75fedfcd49e0e8e9022270c447c916",
+      "mode": 420
+    },
+    "jre/legal/jdk.zipfs/ASSEMBLY_EXCEPTION": {
+      "offset": 1975286,
+      "size": 1522,
+      "sha256": "a44eb7b5caf5534c6ef536b21edb40b4d6babf91bf97d9d45596868618b2c6fb",
+      "mode": 420
+    },
+    "jre/legal/jdk.zipfs/LICENSE": {
+      "offset": 1976808,
+      "size": 19274,
+      "sha256": "4b9abebc4338048a7c2dc184e9f800deb349366bdf28eb23c2677a77b4c87726",
+      "mode": 420
+    },
+    "jre/lib/classlist": {
+      "offset": 1996082,
+      "size": 39175,
+      "sha256": "4c12871d94ac626a143c0a7602b85a2eb1479f9e4611d9832e7902a950291a1b",
+      "mode": 420
+    },
+    "jre/lib/jexec": {
+      "offset": 2035257,
+      "size": 13008,
+      "sha256": "ea1153492a43531d9d6d768f4a75a2f98689ef39bfaa552298cd21e07eb2a13c",
+      "mode": 493
+    },
+    "jre/lib/jfr/default.jfc": {
+      "offset": 2048265,
+      "size": 30913,
+      "sha256": "18b46d2581dbfd85244c2af83b477c9bda37d70c3c15db7dcdfce07f33234816",
+      "mode": 420
+    },
+    "jre/lib/jfr/profile.jfc": {
+      "offset": 2079178,
+      "size": 30871,
+      "sha256": "c6ca6df4c447713ccc018203bb34171eae2dfa982d66e537c7d716ea66786a4f",
+      "mode": 420
+    },
+    "jre/lib/jli/libjli.so": {
+      "offset": 2110049,
+      "size": 125400,
+      "sha256": "b4c230ccc2ef7f1f5aae2e612aa26b18d48f5a0fab1ecd1453822e36a18cd03e",
+      "mode": 420
+    },
+    "jre/lib/jrt-fs.jar": {
+      "offset": 2235449,
+      "size": 106686,
+      "sha256": "5263fb9c49cc9901427f22c205b75b9f14a9e5c881d28f65e7cc3736c0f5dc3a",
+      "mode": 420
+    },
+    "jre/lib/jspawnhelper": {
+      "offset": 2342135,
+      "size": 18336,
+      "sha256": "9408622a2e7df5adce55a9879964ca4c894a96767be55bf8415d36159e80c4bf",
+      "mode": 493
+    },
+    "jre/lib/jvm.cfg": {
+      "offset": 2360471,
+      "size": 29,
+      "sha256": "aa9efb969444c1484e29adecab55a122458090616e766b2f1230ef05bc3867e0",
+      "mode": 420
+    },
+    "jre/lib/libawt.so": {
+      "offset": 2360500,
+      "size": 754416,
+      "sha256": "7857fbf030afcb23a0f616a76bb053ab536147e1c746f64b10cd6143334a8ebb",
+      "mode": 420
+    },
+    "jre/lib/libawt_headless.so": {
+      "offset": 3114916,
+      "size": 43784,
+      "sha256": "52fd09dbc1cee36d92c8ad7a4c8ba8106b59e04b7f0294f636a781d56ffedec0",
+      "mode": 420
+    },
+    "jre/lib/libawt_xawt.so": {
+      "offset": 3158700,
+      "size": 486536,
+      "sha256": "542a0882778b2e6f58a0bae02dd3b1621fafcac5087aefac952f741839db967b",
+      "mode": 420
+    },
+    "jre/lib/libdt_socket.so": {
+      "offset": 3645236,
+      "size": 28096,
+      "sha256": "27b0d4ac0419818faccef5994d792cbbf0b2685db0df7977371b27346134fe66",
+      "mode": 420
+    },
+    "jre/lib/libextnet.so": {
+      "offset": 3673332,
+      "size": 12936,
+      "sha256": "34f6830ad2e0016cca3f665451f497daaab675f1c343cd7927f5b3997191b299",
+      "mode": 420
+    },
+    "jre/lib/libfontmanager.so": {
+      "offset": 3686268,
+      "size": 2127256,
+      "sha256": "1d56c7bc5e6787852b9cd3acbfac938771e40ca686984080d893bb717baf660e",
+      "mode": 420
+    },
+    "jre/lib/libfreetype.so": {
+      "offset": 5813524,
+      "size": 820480,
+      "sha256": "63d3ccb305de587849a21f4ddba9b2aa4f78b13d83cd801d639ceeba3b5a42ac",
+      "mode": 420
+    },
+    "jre/lib/libinstrument.so": {
+      "offset": 6634004,
+      "size": 51008,
+      "sha256": "45e4e0c26266332b09927ef7748b11a08f1ae2571db5837c5edec45e619ac8b8",
+      "mode": 420
+    },
+    "jre/lib/libj2gss.so": {
+      "offset": 6685012,
+      "size": 47408,
+      "sha256": "a5955cd8ce9631fbbcdc1b2c7f0a9aa010ee4505e8a8057889b11c87d9a6a790",
+      "mode": 420
+    },
+    "jre/lib/libj2pcsc.so": {
+      "offset": 6732420,
+      "size": 17952,
+      "sha256": "9cef4112d8ba733eae5a354babe85f85b50fb5a3fab166d1c1fe62cf20854da4",
+      "mode": 420
+    },
+    "jre/lib/libj2pkcs11.so": {
+      "offset": 6750372,
+      "size": 92840,
+      "sha256": "a9a652ed6336fd849750c0e9a9553dea052967bb3cfee236be63b319a30650d9",
+      "mode": 420
+    },
+    "jre/lib/libjaas.so": {
+      "offset": 6843212,
+      "size": 8024,
+      "sha256": "0277898f36c6b545e7bae1c06fc73bc42452543be7237479bc815f6052574144",
+      "mode": 420
+    },
+    "jre/lib/libjava.so": {
+      "offset": 6851236,
+      "size": 211072,
+      "sha256": "0b51a14cb095f3c64d4022f964f701ac796587df50cbfc6b0f2fd055ebb2f5be",
+      "mode": 420
+    },
+    "jre/lib/libjavajpeg.so": {
+      "offset": 7062308,
+      "size": 261088,
+      "sha256": "1f8306c68db54ad503680fd057fe0576ea204a9e32fd7b9c7203f43ee84e8024",
+      "mode": 420
+    },
+    "jre/lib/libjawt.so": {
+      "offset": 7323396,
+      "size": 7952,
+      "sha256": "afb1b46369bdbcb515820c7139403a3c78cffb8d55c6a44f09300cb2fdb324c6",
+      "mode": 420
+    },
+    "jre/lib/libjdwp.so": {
+      "offset": 7331348,
+      "size": 281080,
+      "sha256": "85afe3a005f3d9c8e4da98d91203b3da96e32c63f5a7c952d3d8165afda3b2c7",
+      "mode": 420
+    },
+    "jre/lib/libjimage.so": {
+      "offset": 7612428,
+      "size": 140528,
+      "sha256": "6dfa3b0f1eeb8ddfc3dc54a08723d38b0c6945202422898cfa00f2c5439be422",
+      "mode": 420
+    },
+    "jre/lib/libjsig.so": {
+      "offset": 7752956,
+      "size": 13216,
+      "sha256": "b188c721c9072067ae0b094be1a32ac088fdb6e83130bf743e1a3142b94bc5a3",
+      "mode": 420
+    },
+    "jre/lib/libjsound.so": {
+      "offset": 7766172,
+      "size": 82048,
+      "sha256": "f77b79b0b51d3d4d762d1bc3f27851e42f079d2f3ac6fd090563baeda2720ac3",
+      "mode": 420
+    },
+    "jre/lib/liblcms.so": {
+      "offset": 7848220,
+      "size": 685864,
+      "sha256": "00178521177aae47458e91eb6ffe2c1418f086be97e99b141958097b39f4b1b6",
+      "mode": 420
+    },
+    "jre/lib/libmanagement.so": {
+      "offset": 8534084,
+      "size": 25896,
+      "sha256": "6014d4aa0dba155fdef652690917d39be07bd29b5459678bfb25185d3d4e4a59",
+      "mode": 420
+    },
+    "jre/lib/libmanagement_agent.so": {
+      "offset": 8559980,
+      "size": 8008,
+      "sha256": "f4f51521592756a3021d293b05c9f1a8914e12071a7abd12dd266dff9ad86f3c",
+      "mode": 420
+    },
+    "jre/lib/libmanagement_ext.so": {
+      "offset": 8567988,
+      "size": 33672,
+      "sha256": "18dd3fb2ab5e715dc0876fea0b365c7f30689f38eedc4b41691c9e45d3534de7",
+      "mode": 420
+    },
+    "jre/lib/libmlib_image.so": {
+      "offset": 8601660,
+      "size": 586784,
+      "sha256": "28eab0ee4b3bc0878baa875d9057e52b9055855b203970ca5b5729426499e1a8",
+      "mode": 420
+    },
+    "jre/lib/libnet.so": {
+      "offset": 9188444,
+      "size": 106288,
+      "sha256": "01c6deb850c64e9acf0d5a9604557eb9da17d75e0f55790b88a69a0a8295fc19",
+      "mode": 420
+    },
+    "jre/lib/libnio.so": {
+      "offset": 9294732,
+      "size": 87272,
+      "sha256": "3cba80408a92237a20e1be0004100fa9fd17e142c7e9cba45a93b01bfaf1ddd9",
+      "mode": 420
+    },
+    "jre/lib/libprefs.so": {
+      "offset": 9382004,
+      "size": 8176,
+      "sha256": "945c383ae9e56aa95339590b1a90be0a54ad160669b200ed3500b89d067a56aa",
+      "mode": 420
+    },
+    "jre/lib/librmi.so": {
+      "offset": 9390180,
+      "size": 7712,
+      "sha256": "11196174db584c083e9e83674e3ef9455f6447c131ed645e254c3c4239ede065",
+      "mode": 420
+    },
+    "jre/lib/libsctp.so": {
+      "offset": 9397892,
+      "size": 28824,
+      "sha256": "33cc75814b2ec0821fab4ef44532c74bc8ee2fe11cdd33c5655e7fb6762d84c1",
+      "mode": 420
+    },
+    "jre/lib/libsplashscreen.so": {
+      "offset": 9426716,
+      "size": 450408,
+      "sha256": "2689355eab25dc47f6edcf776cd842959f3b0540b5e10d264c462adf8e6c5b98",
+      "mode": 420
+    },
+    "jre/lib/libsunec.so": {
+      "offset": 9877124,
+      "size": 324696,
+      "sha256": "a45319ebbe4cd41789df2ef28f3b7f4e0da5aecdf99f4a5d056198e38aad0bc6",
+      "mode": 420
+    },
+    "jre/lib/libunpack.so": {
+      "offset": 10201820,
+      "size": 225296,
+      "sha256": "54a170b930f88fcaea958735c2955242cef17785410115141c0ea3c41e130712",
+      "mode": 420
+    },
+    "jre/lib/libverify.so": {
+      "offset": 10427116,
+      "size": 65408,
+      "sha256": "1963b6707b2ee2685fd116d7f08724cb42b0f6ba159326da9379e6a7b8907210",
+      "mode": 420
+    },
+    "jre/lib/libzip.so": {
+      "offset": 10492524,
+      "size": 125592,
+      "sha256": "4173122a603f46e39fb6b6683c57e10e7984690b750fbbb5db570847d96935f5",
+      "mode": 420
+    },
+    "jre/lib/modules": {
+      "offset": 10618116,
+      "size": 95909363,
+      "sha256": "fbd35679cf13a53ba08328680ecaee14700ddfe41c081bbbb4904815d758d884",
+      "mode": 420
+    },
+    "jre/lib/psfont.properties.ja": {
+      "offset": 106527479,
+      "size": 3793,
+      "sha256": "5a4bd51b969bf187ff86d94f4a71fdfbfa602762975fa3c73d264b4575f7c78f",
+      "mode": 420
+    },
+    "jre/lib/psfontj2d.properties": {
+      "offset": 106531272,
+      "size": 11390,
+      "sha256": "780c565d5af3ee6f68b887b75c041cdf46a0592f67012f12eeb691283e92630a",
+      "mode": 420
+    },
+    "jre/lib/security/blocked.certs": {
+      "offset": 106542662,
+      "size": 2488,
+      "sha256": "96572f243f31c2ef81a6e627542e596f6a9295cff3c7ae095c1b595cb1457ded",
+      "mode": 420
+    },
+    "jre/lib/security/cacerts": {
+      "offset": 106545150,
+      "size": 136706,
+      "sha256": "161ad00b620fe7051b183537288314a9af950d1bbc405e17d604883d64602e7e",
+      "mode": 420
+    },
+    "jre/lib/security/default.policy": {
+      "offset": 106681856,
+      "size": 9811,
+      "sha256": "46089cee080e8cfd2ec0eee75b1a2792edb2d99146bc61acbcecb09a9359b66b",
+      "mode": 420
+    },
+    "jre/lib/security/public_suffix_list.dat": {
+      "offset": 106691667,
+      "size": 228598,
+      "sha256": "aa50b28ce6a41e7b9fa9db8cb80983d1d1df3582dd03f4486b2f64459b4af150",
+      "mode": 420
+    },
+    "jre/lib/server/Xusage.txt": {
+      "offset": 106920265,
+      "size": 1319,
+      "sha256": "e09a61db6c96a2fc8ffd4d3b16dcbf67c098443542ffdddebbb288a799ac2af8",
+      "mode": 420
+    },
+    "jre/lib/server/libjsig.so": {
+      "offset": 106921584,
+      "size": 13216,
+      "sha256": "b188c721c9072067ae0b094be1a32ac088fdb6e83130bf743e1a3142b94bc5a3",
+      "mode": 420
+    },
+    "jre/lib/server/libjvm.so": {
+      "offset": 106934800,
+      "size": 24438624,
+      "sha256": "c8912093ef5e3f93f7409f4e9e475978ded9193ca06762d8ca6b047169af0d0a",
+      "mode": 420
+    },
+    "jre/lib/tzdb.dat": {
+      "offset": 131373424,
+      "size": 102956,
+      "sha256": "5906b44e25a8a730131d7ba1beb5d15af27043f6536f1a169ca8a5d8b8bed8f8",
+      "mode": 420
+    },
+    "jre/man/ja_JP.UTF-8/man1/java.1": {
+      "offset": 131476380,
+      "size": 103691,
+      "sha256": "5b845cf6afffe7c2c182a2e94180ff0f593f921229e8f249d9cf17887713d916",
+      "mode": 420
+    },
+    "jre/man/ja_JP.UTF-8/man1/jjs.1": {
+      "offset": 131580071,
+      "size": 10156,
+      "sha256": "da52e4e19b291ce281babbaba439204b1673f9d49757a675e8245dc30b4c142a",
+      "mode": 420
+    },
+    "jre/man/ja_JP.UTF-8/man1/keytool.1": {
+      "offset": 131590227,
+      "size": 86547,
+      "sha256": "8507a6197ffb5f71dfcfa59938b6fcfadd53993fd4a6d7d71a5df2cc3ede6258",
+      "mode": 420
+    },
+    "jre/man/ja_JP.UTF-8/man1/pack200.1": {
+      "offset": 131676774,
+      "size": 12385,
+      "sha256": "16d6c71125cbdfb4877ec66d2cc49c70f4178296a43a7d2704f792942bc3137e",
+      "mode": 420
+    },
+    "jre/man/ja_JP.UTF-8/man1/rmid.1": {
+      "offset": 131689159,
+      "size": 16505,
+      "sha256": "b5f85ac34a7c2f69f66ccfe2f4db5db298877a460acd057234e082e015729705",
+      "mode": 420
+    },
+    "jre/man/ja_JP.UTF-8/man1/rmiregistry.1": {
+      "offset": 131705664,
+      "size": 4765,
+      "sha256": "ca4aa1937dd904a641bf485842e2bf51064b30d8f9240ea33410bef618f3e058",
+      "mode": 420
+    },
+    "jre/man/ja_JP.UTF-8/man1/unpack200.1": {
+      "offset": 131710429,
+      "size": 5571,
+      "sha256": "481de11962323eac32b20465c7569f28d98ee2b05aff1f1e85989c6915dd0eac",
+      "mode": 420
+    },
+    "jre/man/man1/java.1": {
+      "offset": 131716000,
+      "size": 105871,
+      "sha256": "ac12036e8c2d3937bc81766748fab41d2079e07a90b1c82da26888fa99ebe1c7",
+      "mode": 420
+    },
+    "jre/man/man1/jjs.1": {
+      "offset": 131821871,
+      "size": 5921,
+      "sha256": "af6584b5783423a54b1b4e89242609e71a3afce7eea63258bdf2a35d595ea803",
+      "mode": 420
+    },
+    "jre/man/man1/keytool.1": {
+      "offset": 131827792,
+      "size": 87872,
+      "sha256": "cd06308eb1f85a8a01a1d06302ae8fbce0c7b2e624e6556555e7ee791448628f",
+      "mode": 420
+    },
+    "jre/man/man1/pack200.1": {
+      "offset": 131915664,
+      "size": 12592,
+      "sha256": "97ba9e8c99179a88316b1b65ba0f00e1b783c0da5743b5f62d215329307fd508",
+      "mode": 420
+    },
+    "jre/man/man1/rmid.1": {
+      "offset": 131928256,
+      "size": 16948,
+      "sha256": "c91e0d0ba24d9c2b39ab330bb1ec2e26a4476548e571ec5107c5959fde107c5d",
+      "mode": 420
+    },
+    "jre/man/man1/rmiregistry.1": {
+      "offset": 131945204,
+      "size": 4418,
+      "sha256": "b9e0e608e31c8c5eb07e2b442bb155592cdff9547e2554669f54092a7b10505d",
+      "mode": 420
+    },
+    "jre/man/man1/unpack200.1": {
+      "offset": 131949622,
+      "size": 5213,
+      "sha256": "cf27f93112e69d045f15cb7592c41b306cc555f8a625802c6d80f579bd87de50",
+      "mode": 420
+    },
+    "jre/release": {
+      "offset": 131954835,
+      "size": 1647,
+      "sha256": "deb36009a742b4b8fe25b511f4797855fff5d43a1cc83a2a51c32a3043c414e7",
+      "mode": 420
+    },
+    "lib/pokewilds-engine.jar": {
+      "offset": 131956482,
+      "size": 1333673,
+      "sha256": "a181ff2df985b6813c24b5b42ff241addcd72d51d259ca7def8e55d30f770291",
+      "mode": 420
+    },
+    "lib/runtime-deps.jar": {
+      "offset": 133290155,
+      "size": 145953551,
+      "sha256": "9223fdfe6e3304e946798897295cb9f1dbf1e0271119c9d8672b328d979ced50",
+      "mode": 420
+    },
+    "release.json": {
+      "offset": 279243706,
+      "size": 964,
+      "sha256": "b96cf97f01fa4e913251a0f64f8eeff16ce391d4dd4bd2c0582a7e22b6418f5c",
+      "mode": 420
+    },
+    "start-server.sh": {
+      "offset": 279244670,
+      "size": 695,
+      "sha256": "ad7524a7a8955bb64da8c4de91e9b51c4c22fdcf3e0a4130a832134028bcd7f8",
+      "mode": 493
+    }
+  }
+}
